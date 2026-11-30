@@ -1,16 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { opportunities } from '../lib/opportunities';
-
-const title = 'We Build the Software. You Build the Business. | Rethinksoft';
-const description = 'Choose from 50+ ready-to-launch software businesses. Add your brand, connect payments, and start selling while Rethinksoft manages the technology.';
-const siteUrl = Astro.site!.toString().replace(/\/$/, '');
-const featured = opportunities.slice(0, 3);
-const shortTitles: Record<string, string> = {
-  'ai-interview-coach': 'Interview AI',
-  'proposal-copilot': 'Proposal Copilot',
-  'local-review-ops': 'Review Ops',
-};
+import Marketplace from '../components/Marketplace.astro';
+const title = 'Website templates and builder | Rethinksoft';
+const description = 'Choose a starter, customize your website, and download the source.';
+const siteUrl = Astro.site!.origin;
 const journey = [
   { n: '01', name: 'Pick', text: 'Choose a ready-to-launch software business.' },
   { n: '02', name: 'Brand', text: 'Add your name, colors, pricing, and domain.' },
@@ -42,44 +35,13 @@ const jsonLd = [
 ];
 ---
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home">
-  <section class="foundry-hero">
-    <div class="foundry-grid" aria-hidden="true"></div>
-    <div class="home-hero-lines" aria-hidden="true">
-      <span class="home-hero-line home-hero-line-left-a"></span>
-      <span class="home-hero-line home-hero-line-left-b"></span>
-      <span class="home-hero-line home-hero-line-right-a"></span>
-      <span class="home-hero-line home-hero-line-right-b"></span>
-    </div>
-    <div class="container foundry-hero-inner">
-      <p class="foundry-kicker"><span class="foundry-kicker-mark" aria-hidden="true">R</span><span class="foundry-kicker-copy">YOUR SOFTWARE BUSINESS, READY TO LAUNCH</span></p>
-      <h1>We build the software.<br /><em>You build the business.</em></h1>
-      <p class="foundry-lede">Choose a product. Add your brand. Start selling.</p>
-      <div class="foundry-actions"><a class="foundry-primary" href="/opportunities">CHOOSE YOUR SOFTWARE <span>↗</span></a><a class="foundry-secondary" href="#pricing">VIEW PLANS</a></div>
-      <p class="hero-trust-line"><span>Hosting and updates included</span><i aria-hidden="true"></i><span>Keep 100% of your revenue</span></p>
-      <div class="foundry-proof"><span><b>01</b> Pick</span><span><b>02</b> Brand</span><span><b>03</b> Connect</span><span><b>04</b> Sell</span></div>
-    </div>
-  </section>
-
+  <Marketplace />
   <main class="simple-home">
     <section class="simple-intro section" id="journey"><div class="container reveal">
       <p class="simple-eyebrow">HOW IT WORKS</p>
       <h2>Your software business<br /><em>in four steps.</em></h2>
       <p class="simple-intro-copy">We run the technology. You find customers.</p>
       <div class="simple-steps">{journey.map((step) => <article><span>{step.n}</span><div><h3>{step.name}</h3><p>{step.text}</p></div></article>)}</div>
-    </div></section>
-
-    <section class="home-app-showcase section"><div class="container reveal">
-      <div class="home-app-head"><div><p class="simple-eyebrow">SOFTWARE FLEET</p><h2>The fleet is<br />taking shape.</h2></div><div><p>Preview what is coming and choose the software businesses you want us to launch first.</p><a href="/opportunities">SEE ALL APPS <span>→</span></a></div></div>
-      <nav class="home-app-filters" aria-label="Browse software categories"><a class="active" href="/opportunities">ALL APPS</a>{featured.map((item) => <a href={`/opportunities?category=${item.category.toLowerCase()}`}>{item.category.toUpperCase()}</a>)}</nav>
-      <div class="home-app-grid">
-        {featured.map((item, index) => <a class="home-app-card" href={`/start?opportunity=${item.slug}`}>
-          <div class:list={['catalog-preview', ['preview-mint', 'preview-lilac', 'preview-rose'][index]]}>
-            <div class="preview-window"><div class="preview-bar"><i></i><i></i><i></i><span>{item.displayName || shortTitles[item.slug]}</span></div><div class="preview-body"><aside><b>{item.name.slice(0, 1)}</b><i></i><i></i><i></i></aside><main><div class="preview-title"><i></i><i></i></div><div class="preview-metrics"><span></span><span></span><span></span></div><div class="preview-chart"><i></i><i></i><i></i><i></i><i></i></div></main></div></div>
-            <div class="catalog-tags"><span>{item.category}</span><span>Managed software</span></div>
-          </div>
-          <div class="home-app-copy"><div class="home-app-meta"><span>{item.category}</span><b class:list={{ live: item.status === 'live' }}><i></i> {item.status === 'live' ? 'LIVE' : 'COMING SOON'}</b></div><h3>{item.displayName || shortTitles[item.slug]}</h3><p>{item.summary}</p><footer><span>{item.status === 'live' ? 'READY TO BRAND' : item.customerPrice}</span><strong>VIEW APP <i>→</i></strong></footer></div>
-        </a>)}
-      </div>
     </div></section>
 
     <section class="managed-section section"><div class="container reveal">

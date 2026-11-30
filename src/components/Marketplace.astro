@@ -1,0 +1,60 @@
+---
+import { starters } from '../lib/starters';
+const groups = ['All', ...new Set(starters.map(s => s.category))];
+---
+<section class="market">
+  <div class="composer">
+    <h1>What do you want to build?</h1>
+    <form action="/studio">
+      <textarea required maxlength="500" name="idea" aria-label="Describe your website" placeholder="Describe your website or app…"></textarea>
+      <div><span>Website starter</span><button aria-label="Start building">↑</button></div>
+    </form>
+    <nav aria-label="Suggested templates">{starters.slice(0,4).map(s=><a href={'/studio?template='+s.slug}>{s.name} ↗</a>)}</nav>
+  </div>
+  <section class="library" id="templates">
+    <header><h2>Start with a template</h2><nav aria-label="Template categories">{groups.map((g,i)=><button data-group={g} aria-pressed={i===0}>{g}</button>)}</nav></header>
+    <div class="tiles">{starters.map((s,i)=><a class="tile" href={'/studio?template='+s.slug} data-category={s.category}>
+      <div class={'cover tone'+i%4} aria-hidden="true"><div class="sample"><small>{s.name}</small><strong>{s.headline}</strong><div>{s.sections.slice(0,3).map(t=><span>{t}</span>)}</div></div></div>
+      <div class="caption"><div><b>{s.name}</b><small>{s.category}</small></div><span>↗</span></div>
+    </a>)}</div>
+    <button class="more" hidden>Show all {starters.length} templates</button>
+  </section>
+</section>
+<script>
+  const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
+  const more = document.querySelector<HTMLButtonElement>('.more')!;
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-group]');
+  function filter(group: string, expanded = false) {
+    const matches = tiles.filter(t => group === 'All' || t.dataset.category === group);
+    const visible = new Set(expanded ? matches : matches.slice(0,6));
+    tiles.forEach(t => t.hidden = !visible.has(t));
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+    more.hidden = visible.size === matches.length;
+    more.textContent = 'Show all ' + matches.length + ' templates';
+    more.onclick = () => filter(group, true);
+  }
+  filters.forEach(b => b.onclick = () => filter(b.dataset.group!));
+  filter('All');
+</script>
+<style>
+  .market{background:#fafafa;color:#181818;padding:0 5% 64px;font-family:Inter,Arial,sans-serif}
+  .composer{max-width:730px;margin:auto;padding:clamp(64px,9vw,140px) 0;text-align:center}
+  h1,h2{letter-spacing:-.05em;font-weight:600}
+  h1{font-size:clamp(30px,4vw,46px);margin:0 0 24px}
+  form{padding:16px;border:1px solid #dedede;border-radius:16px;background:white;box-shadow:0 4px 18px #00000006}
+  textarea{display:block;width:100%;min-height:66px;resize:vertical;border:0;background:white;color:#181818;font:inherit}
+  form div,.library header,.caption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  form span,.caption small{font-size:13px;color:#656565}
+  button,nav a{cursor:pointer;border:1px solid #ddd;border-radius:20px;background:white;color:#222;padding:7px 13px;font:inherit;font-size:13px}
+  form button,button[aria-pressed=true]{background:#202020;color:white}
+  nav{display:flex;gap:6px;flex-wrap:wrap}.composer nav{margin-top:15px;justify-content:center}
+  .library{max-width:1320px;margin:auto}.library header{flex-wrap:wrap;margin-bottom:20px}
+  h2{font-size:26px;margin:0}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+  .tile{color:inherit;text-decoration:none;min-width:0}.cover{aspect-ratio:1.85;overflow:hidden;display:grid;place-items:center;border-radius:10px;background:#ded8cc;color:#362e26}
+  .tone1{background:#17372f;color:#d9f8b0}.tone2{background:#e2e5f5;color:#312b58}.tone3{background:#ebcbb6;color:#4f342a}
+  .sample{width:78%;height:79%;padding:5%;border:1px solid currentColor;overflow:hidden;transition:transform .2s}
+  .tile:hover .sample{transform:translateY(-3px)}.sample small{font:10px monospace}.sample strong{display:block;margin:8% 0;font:clamp(18px,2.7vw,42px)/.97 Georgia,serif;letter-spacing:-.045em}
+  .sample div{display:flex;gap:8px}.sample span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:1px solid;padding-top:5px;font-size:9px}
+  .caption{padding:12px 2px}.caption small{display:block;margin-top:3px}.more{display:block;margin:24px auto 0}
+  [hidden]{display:none!important}@media(max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.tiles{grid-template-columns:1fr}.sample strong{font-size:34px}}
+</style>

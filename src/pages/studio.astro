@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { starters, starterHtml } from '../lib/starters';
+const selected = starters.find(s => s.slug === Astro.url.searchParams.get('template'));
+const idea = Astro.url.searchParams.get('idea')?.trim().slice(0,500);
+const name = selected?.name || 'My website';
+const headline = idea || selected?.headline || 'Welcome to my website';
+const sections = selected?.sections || ['Overview', 'Services', 'Contact'];
+const accent = '#384b38';
+---
+<BaseLayout title="Website studio | Rethinksoft" description="Customize and download your starter website.">
+  <section class="studio">
+    <aside>
+      <a href="/#templates">← Templates</a><h1>Website studio</h1>
+      <label>Website name<input id="project-name" value={name} /></label>
+      <label>Headline<textarea id="headline">{headline}</textarea></label>
+      <label>Sections, one per line<textarea id="sections" rows="5">{sections.join('\n')}</textarea></label>
+      <label>Accent color<input type="color" id="accent" value={accent} /></label>
+      <button id="download">Download HTML ↓</button>
+    </aside>
+    <iframe sandbox="" title="Live starter preview" srcdoc={starterHtml(name,headline,sections,accent)}></iframe>
+  </section>
+</BaseLayout>
+<script>
+  import { starterHtml } from '../lib/starters';
+  const field = (id: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement>('#'+id)!.value;
+  const source = () => starterHtml(field('project-name'), field('headline'), field('sections').split('\n').filter(Boolean), field('accent'));
+  const studio = document.querySelector('.studio')!;
+  studio.addEventListener('input', () => studio.querySelector('iframe')!.srcdoc = source());
+  document.querySelector('#download')!.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([source()], {type:'text/html'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'index.html';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+</script>
+<style>
+  .studio{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:24px;padding:40px 4%;background:#fafafa}
+  aside{display:grid;align-content:start;gap:18px}h1{font-size:30px;margin:0}label{display:grid;gap:6px;font-size:14px}
+  input,textarea,button{padding:10px;border:1px solid #ccc;background:white;color:#181818;border-radius:6px;font:inherit}
+  input[type=color]{padding:2px}button{background:#191919;color:white;cursor:pointer}
+  iframe{width:100%;min-height:65vh;background:white;border:1px solid #ddd;border-radius:10px}
+  @media(max-width:700px){.studio{grid-template-columns:1fr}}
+</style>
