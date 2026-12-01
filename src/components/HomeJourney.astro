@@ -1,0 +1,78 @@
+---
+import film from '../../media/rethinksoft-ai-explainer.mp4?url';
+import StoryStudio from './StoryStudio.astro';
+const modes = [
+  {name:'Build', hint:'Describe the website you want to build…', template:'website-generator', shortcuts:[
+    ['◎','Website','website-generator'], ['◫','Portfolio','custom-portfolio'], ['◇','Business hub','software-factory'],
+    ['▦','Jobs tracker','auto-jobs-tracker'], ['◉','Cricket site','cricket-live'], ['⌖','Local guide','google-maps-ai'],
+  ]},
+  {name:'Grow', hint:'Describe your sales or marketing workspace…', template:'sales-crm', shortcuts:[
+    ['↗','Sales pipeline','sales-crm'], ['✉','Outreach','linkedin-outreach'], ['⌕','SEO helper','website-seo-helper'],
+  ]},
+];
+---
+<section class="sky" id="create">
+  <h1>Build your website.<br/>Grow your business.</h1>
+  <p>Start with an idea or a template. Make it yours<br/> in the Rethinksoft studio.</p>
+  <div class="desk">
+    <div class="switch" aria-label="Choose a workspace">{modes.map((m,i)=><button data-mode={i} aria-pressed={i===0}>{m.name}</button>)}</div>
+    {modes.map((m,i)=><div data-panel={i} hidden={i!==0}>
+      <form action="/studio"><input type="hidden" name="template" value={m.template}/>
+        <textarea name="idea" required maxlength="500" aria-label={m.hint} placeholder={m.hint}></textarea>
+        <button aria-label={'Open '+m.name+' starter'}>→</button>
+      </form>
+      <div class="shortcuts">{m.shortcuts.map(([icon,label,slug])=><a href={'/studio?template='+slug}><span aria-hidden="true">{icon}</span>{label}</a>)}</div>
+    </div>)}
+  </div>
+</section>
+<section class="watch" id="walkthrough">
+  <h2>From a brief to a portfolio</h2>
+  <p>Watch Mira build her website in 37 seconds.</p>
+  <video controls playsinline preload="metadata" src={film+'#t=0.1'} aria-label="Narrated portfolio walkthrough with on-screen captions"></video>
+</section>
+<StoryStudio />
+<script>
+  function selectMode(index: string) {
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach(el => el.hidden = el.dataset.panel !== index);
+    document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(el => el.setAttribute('aria-pressed',String(el.dataset.mode === index)));
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(el => el.onclick = () => selectMode(el.dataset.mode!));
+  function syncHash() {
+    if (location.hash === '#grow' || location.hash === '#build') {
+      selectMode(location.hash === '#grow' ? '1' : '0');
+      document.querySelector('.desk')?.scrollIntoView({block:'center'});
+    }
+  }
+  window.addEventListener('hashchange',syncHash);
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#grow"], a[href="#build"]').forEach(el => el.onclick = () => selectMode(el.hash === '#grow' ? '1' : '0'));
+  syncHash();
+</script>
+<style>
+  section{color:#281f19;text-align:center}
+  h1,h2,h3,p{margin:0}
+  h1,h2{font:400 clamp(34px,4.8vw,68px)/1.02 Georgia,serif;letter-spacing:-.054em}
+  h2{font-size:clamp(31px,3.6vw,48px)}
+  .sky{padding:clamp(108px,12vw,180px) 20px 70px;background-color:#cef0fc;background-image:radial-gradient(ellipse at 48% 36%,#e6f8ff 8%,transparent 60%),radial-gradient(ellipse at 6% 73%,#e1f5ff 9%,transparent 38%),radial-gradient(#ffffff91 1px,transparent 1.3px),linear-gradient(120deg,#bce5fa,#daf4ff 50%,#b6e4f9);background-size:auto,auto,8px 8px,auto}
+  section>p{color:#615e58;font-size:17px;line-height:1.5;margin:16px 0}
+  .desk{max-width:620px;margin:clamp(42px,6vw,84px) auto 0;text-align:left}
+  button,a,textarea{font:inherit}
+  button{cursor:pointer;color:inherit}
+  .switch{display:inline-flex;background:#e7f6fb;border-radius:12px 12px 0 0;overflow:hidden}
+  .switch button,.story-switch button{background:transparent;border:0;padding:12px 22px}
+  button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #453e3515}
+  form{background:#f9fdffed;padding:15px;border-radius:0 13px 13px;box-shadow:0 2px 5px #404b5514;text-align:right}
+  textarea{background:transparent;display:block;width:100%;min-height:68px;resize:vertical;color:#25211d;border:0}
+  form button{background:#261c16;border:0;color:white;border-radius:50%;width:38px;height:38px}
+  .shortcuts,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .shortcuts{margin-top:14px}.shortcuts a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;color:inherit;background:#ffffff63;border:1px solid white;border-radius:8px;font-size:15px}
+  .shortcuts a:hover,.story-link:hover{background:white}
+  .watch,.stories{padding:clamp(52px,7vw,98px) 5%;background:#fcf9f5}
+  video{display:block;width:min(100%,900px);aspect-ratio:16/9;border-radius:18px;margin:36px auto 0;background:#211e20}
+  .stories{padding-top:20px}.story-switch{display:inline-flex;flex-wrap:wrap;justify-content:center;background:#f0ebe4;border-radius:22px;padding:4px;margin:24px 0}.story-switch button{border-radius:20px;font-size:14px}
+  h3{font:400 23px Georgia,serif}.steps{max-width:1100px;margin:24px auto;gap:16px;text-align:left}
+  article{display:flex;flex-direction:column;align-items:start;background:#f2e6cb;border:1px solid #e8d9ba;border-radius:10px;padding:24px}
+  article small{background:#fff9ed;padding:5px 10px;border-radius:5px}article p{font:25px/1.14 Georgia,serif;margin:22px 0 30px}
+  article strong{margin-top:auto;padding:20px;width:100%;background:#fffdf9;border-radius:6px;font-size:15px}
+  .story-link{display:inline-block;border:1px solid #d8cec1;color:inherit;padding:10px 18px;border-radius:8px}
+  @media(max-width:650px){.shortcuts{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.story-switch button{padding:8px 10px}article{padding:18px}article p{margin:14px 0}}
+</style>

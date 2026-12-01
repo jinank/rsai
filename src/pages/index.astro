@@ -1,16 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Marketplace from '../components/Marketplace.astro';
+import HomeJourney from '../components/HomeJourney.astro';
 const title = 'Website templates and builder | Rethinksoft';
 const description = 'Choose a starter, customize your website, and download the source.';
 const siteUrl = Astro.site!.origin;
-const journey = [
-  { n: '01', name: 'Pick', text: 'Choose a ready-to-launch software business.' },
-  { n: '02', name: 'Brand', text: 'Add your name, colors, pricing, and domain.' },
-  { n: '03', name: 'Connect', text: 'Authorize Stripe securely and publish.' },
-  { n: '04', name: 'Sell', text: 'Find customers and keep your revenue.' },
-];
 const plans = [
+  {name:'Studio', price:'$0', note:'free', description:'Build and export your own starter website.', features:['Template marketplace','Live website preview','Brand and section editor','Downloadable HTML'], cta:'OPEN STUDIO', featured:false},
   {
     name: 'Launch', price: '$499', note: 'per year', description: 'Everything you need to launch one software business.',
     features: ['1 software business', 'Custom brand and domain', 'Managed hosting and updates', 'Stripe Connect setup', 'Self-service launch guide'],
@@ -34,30 +30,58 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
 ];
 ---
-<BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home">
+<BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home factory-home">
+  <header slot="header" class="topbar">
+    <a class="wordmark" href="/">Rethinksoft</a>
+    <nav aria-label="Homepage navigation"><a href="#build">Build</a><a href="#grow">Grow</a><a href="#pricing">Pricing</a></nav>
+    <a class="start-link" href="/studio">Get started</a>
+  </header>
+  <HomeJourney />
   <Marketplace />
-  <main class="simple-home">
-    <section class="simple-intro section" id="journey"><div class="container reveal">
-      <p class="simple-eyebrow">HOW IT WORKS</p>
-      <h2>Your software business<br /><em>in four steps.</em></h2>
-      <p class="simple-intro-copy">We run the technology. You find customers.</p>
-      <div class="simple-steps">{journey.map((step) => <article><span>{step.n}</span><div><h3>{step.name}</h3><p>{step.text}</p></div></article>)}</div>
-    </div></section>
-
-    <section class="managed-section section"><div class="container reveal">
-      <div class="simple-section-head"><div><p class="simple-eyebrow">MANAGED BY RETHINKSOFT</p><h2>We keep it running.</h2></div><p>You focus on customers. We handle the software.</p></div>
-      <div class="managed-grid"><article><span>01</span><h3>Hosting</h3><p>Fast, reliable infrastructure.</p></article><article><span>02</span><h3>Maintenance</h3><p>Fixes, backups, and security.</p></article><article><span>03</span><h3>Updates</h3><p>Product improvements included.</p></article><article><span>04</span><h3>Support</h3><p>Help when you need it.</p></article></div>
-    </div></section>
-
+  <div class="simple-home">
     <section class="pricing-section section" id="pricing"><div class="container reveal">
-      <div class="pricing-heading"><p class="simple-eyebrow">ANNUAL PLANS</p><h2>Choose your plan.</h2><p>No setup fee. No revenue share.</p></div>
-      <div class="pricing-grid">{plans.map((plan) => <article class:list={{ featured: plan.featured }}><div class="pricing-top"><p>{plan.name}</p>{plan.featured && <span>BEST FOR GROWTH</span>}</div><div class="pricing-price"><strong>{plan.price}</strong><small>{plan.note}</small></div><p>{plan.description}</p><ul>{plan.features.map((feature) => <li><span>✓</span>{feature}</li>)}</ul><a href="/start"><span>→</span>{plan.cta}</a></article>)}</div>
+      <div class="pricing-heading"><h2>Find your plan</h2><p>Start in the free studio or choose managed hosting.</p>
+        <div class="price-switch"><button data-basis="annual" aria-pressed="true">Annual price</button><button data-basis="monthly" aria-pressed="false">Monthly equivalent</button></div>
+      </div>
+      <div class="offers">{plans.map(plan=><article><small>{plan.name}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p><a href={plan.note==='free'?'/studio':'/start'}>{plan.cta}</a><ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
       <p class="pricing-note">You keep 100% of your customer revenue.</p>
     </div></section>
 
-  </main>
+  </div>
 
   <section class="faq-section simple-faq section" id="faq"><div class="container reveal"><div class="simple-section-head"><div><p class="simple-eyebrow">FAQ</p><h2>Questions, answered.</h2></div><p>Everything you need to start.</p></div><div class="foundry-faq">{faqs.map((item, index) => <details open={index === 0}><summary><span>0{index + 1}</span>{item.q}<i>+</i></summary><p>{item.a}</p></details>)}</div></div></section>
 
-  <section class="foundry-apply" id="start"><div class="container apply-layout reveal"><div><p class="foundry-section-code">START TODAY</p><h2>Pick your software.<br /><em>Build your business.</em></h2><p>Choose a product, add your brand, and start selling.</p></div><div class="final-action-stack"><a class="foundry-primary" href="/opportunities">CHOOSE YOUR SOFTWARE <span>↗</span></a><a class="foundry-secondary" href="#pricing">VIEW PLANS</a><p>No code. No revenue share.</p></div></div></section>
+
 </BaseLayout>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-basis]').forEach(button=>button.onclick=()=>{
+    const monthly = button.dataset.basis === 'monthly';
+    document.querySelectorAll<HTMLElement>('[data-price]').forEach(el=>{
+      const price = el.dataset.price!;
+      el.textContent = monthly && price !== '$0' ? '$' + (Number(price.slice(1))/12).toFixed(2) + '/mo' : price;
+    });
+    document.querySelectorAll('[data-basis]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  });
+</script>
+<style>
+  .offers{max-width:1070px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .offers article{border-radius:14px;border:1px solid #e8e1d7;background:white;padding:26px;color:#30251d}
+  .offers article:nth-child(2){border-top:7px solid #b7e9ee;padding-top:20px}
+  .offers h3{font:400 clamp(27px,3vw,40px) Georgia,serif;margin:12px 0 0}
+  .offers p{font:15px/1.5 Inter,sans-serif;min-height:3em}.offers .billing{min-height:0;font-size:13px;color:#786b60}
+  .offers a{display:block;background:#261c14;color:white;text-align:center;padding:12px;border-radius:7px;font-size:13px}
+  .offers ul{padding:0;list-style:none}.offers li{border-bottom:1px solid #f1ede6;padding:10px 0;font-size:14px}
+  .price-switch{display:inline-flex;padding:4px;margin-top:14px;border-radius:15px;background:#f0ebe4}
+  .price-switch button{border:0;background:transparent;padding:8px 14px;color:inherit;cursor:pointer;border-radius:12px}.price-switch [aria-pressed=true]{background:white}
+  @media(max-width:740px){.offers{grid-template-columns:1fr}.offers p{min-height:0}}
+  .topbar{position:relative;z-index:2;height:0;overflow:visible;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:0 4%;color:#281f19}
+  .topbar>a,.topbar nav{margin-top:18px}.topbar a{color:inherit}
+  .wordmark{justify-self:start;font:600 24px Georgia,serif;letter-spacing:-.06em}
+  .topbar nav{display:flex;gap:6px}.topbar nav a,.start-link{border-radius:7px;padding:10px 16px;background:#ffffffd9;font:500 15px Inter,sans-serif}
+  .topbar .start-link{justify-self:end;color:white;background:#261e19}
+  :global(.factory-home .site-footer){background:#261e19;color:#fff8ec}
+  :global(.factory-home .site-footer :is(a,p,span,em)){color:#eee4d9!important}
+  :global(.factory-home .pricing-section),:global(.factory-home .faq-section){background:#fcf9f5}
+  :global(.factory-home .pricing-heading h2),:global(.factory-home .simple-section-head h2){font:400 clamp(32px,4vw,52px)/1.05 Georgia,serif}
+  @media(max-width:600px){.topbar{grid-template-columns:1fr auto}.topbar nav{grid-column:1/-1;grid-row:2;justify-self:center;margin-top:12px}.topbar .start-link{grid-column:2;grid-row:1}.topbar nav a{padding:6px 12px}.topbar .wordmark{font-size:21px}}
+</style>

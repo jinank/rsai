@@ -1,0 +1,89 @@
+---
+const groups = ['Small businesses', 'Content creators', 'Everyday users'];
+const stories = [
+  ['Nadia','Yoga teacher','How do I share my class times?','Put the timetable and booking details on one page.','Class schedule','Morning flow','Evening stretch','Publish the timetable before the next term.','A studio schedule my students can check on the way to class.'],
+  ['Mateo','Coffee shop owner','Which questions keep coming up?','Start with opening hours, orders and pickup.','Coffee shop FAQ','Opening hours','Pickup orders','Share the FAQ with customers who message after hours.','One link for all the questions I get before we open.'],
+  ['Greta','Boutique owner','How can I introduce the new collection?','Give each collection a place in a seasonal lookbook.','Spring lookbook','Linen collection','New arrivals','Send the lookbook with the next shop update.','A little window into the shop before someone walks in.'],
+  ['Kwame','Podcast host','Where can listeners find my best episodes?','Organize a listening guide by topic.','Episode guide','Latest interview','Start listening','Share the guide in the next episode notes.','A first episode for every kind of listener.'],
+  ['Selin','Video creator','What should go in my channel portfolio?','Pair selected videos with a short creative brief.','Creator portfolio','Short films','Behind the scenes','Include the portfolio in the next collaboration pitch.','My work and the thinking behind it, together.'],
+  ['Bastian','Newsletter writer','How do I introduce the weekly issue?','Lead with one story and two shorter reads.','Weekly digest','Lead story','Further reading','Publish the issue and share its link.','A Sunday edition I can put together in my own style.'],
+  ['Arlo','First-time renter','Where do I keep my lease notes?','Group dates, questions and contacts on one page.','Moving notebook','Key dates','Questions to ask','Keep the exported page with the moving checklist.','A place for the details I need on moving day.'],
+  ['Noor','Graduate student','How should I organize these readings?','Give every paper a question and a takeaway.','Reading notebook','Research question','Key findings','Bring the reading brief to the next seminar.','My notes ready when the discussion starts.'],
+  ['Theo','New parent','Which stroller fits our budget?','Compare the shortlist using the same criteria.','Family shortlist','Budget','Folded size','Share the comparison before making a purchase.','One shortlist we can both look at.'],
+];
+const portrait = (i:number) => `background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%`;
+---
+<section class="storybook" id="journey">
+  <h2>One idea, all the way through</h2>
+  <p>Choose an example and follow it from first question to finished page.</p>
+  <div class="audiences" aria-label="Story audience">{groups.map((g,i)=><button type="button" data-audience={i} aria-pressed={i===0}>{g}</button>)}</div>
+  <div class="selectors" aria-label="Choose a story">{stories.map(([name,role],i)=><button data-person={i} hidden={i>2} aria-pressed={i===0} aria-label={name+', '+role}><i style={portrait(i)}></i>{name}</button>)}</div>
+  {stories.map(([name,role,question,answer,title,first,second,next,brief],i)=><div data-example={i} hidden={i!==0}>
+    <div class="panels">
+      <article><small>Plan</small><h3>{name} starts with a question.</h3><div class="paper chat"><b>{question}</b><span>{answer}</span></div></article>
+      <article><small>Build</small><h3>A first draft of the {title.toLowerCase()}.</h3><div class="paper mini"><small>● ● ●</small><b>{title}</b><span>{first}</span><span>{second}</span></div></article>
+      <article><small>Grow</small><h3>{next}</h3><div class="paper export"><small>Website export</small><b>index.html</b><span>Ready to share</span></div></article>
+    </div>
+    <aside><small>Example project brief</small><q>{brief}</q><span>{name}, {role}</span><a href={'/studio?'+new URLSearchParams({idea:title})}>Build this page ↗</a></aside>
+  </div>)}
+  <div class="cast" aria-label="Explore all story characters">{stories.map(([name],i)=><button data-cast={i} aria-pressed={i===0}><i style={portrait(i)}></i>{name}</button>)}</div>
+</section>
+<section class="devices"><div class="device-card"><header><h2>Your studio, on any screen</h2><a href="/studio">Open web studio ↗</a></header>
+  <div class="scene" aria-hidden="true"><div class="laptop"><small>STUDIO MIRA</small><strong>Selected<br/><em>work.</em></strong></div><p>One website.<br/>Every screen.</p><div class="phone"><small>STUDIO MIRA</small><strong>Selected<br/>work.</strong></div></div>
+</div></section>
+<script>
+  const saved = [0,3,6];
+  function select(i:number) {
+    const group = Math.floor(i/3);
+    saved[group] = i;
+    document.querySelectorAll<HTMLButtonElement>('[data-audience]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===group)));
+    document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((b,j)=>{
+      b.hidden = Math.floor(j/3)!==group;
+      b.setAttribute('aria-pressed',String(j===i));
+    });
+    document.querySelectorAll<HTMLElement>('[data-example]').forEach((el,j)=>el.hidden=j!==i);
+    document.querySelectorAll<HTMLButtonElement>('[data-cast]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-audience]').forEach((b,j)=>b.onclick=()=>select(saved[j]));
+  document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach((b,j)=>b.onclick=()=>select(j));
+  document.querySelectorAll<HTMLButtonElement>('[data-cast]').forEach((b,j)=>b.onclick=()=>{
+    select(j);
+    document.querySelector<HTMLButtonElement>(`[data-person="${j}"]`)?.focus();
+  });
+</script>
+<style>
+  .storybook,.devices{background:#fcf9f5;color:#2c2119;text-align:center;padding:65px 5%}
+  h2,h3,q,.scene p,.scene strong{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+  h2{font-size:clamp(32px,4vw,50px);line-height:1.06;margin:0}
+  .storybook>p{color:#69605a;margin:15px auto 36px}
+  button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+  .audiences,.selectors,.cast{display:flex;justify-content:center}
+  .audiences{display:inline-flex;padding:4px;background:#eeeae4;border-radius:22px;max-width:100%}
+  .audiences button{border-radius:20px;padding:10px 16px;font-size:14px}
+  .audiences [aria-pressed=true]{background:white;box-shadow:0 2px 6px #33221112}
+  .selectors{margin:15px 0 45px;gap:8px}
+  .selectors button,.cast button{display:grid;justify-items:center;gap:4px;font-size:12px}
+  i{display:block;width:44px;aspect-ratio:1;background-image:url('/art/story-portraits.webp');background-size:300% 300%;border-radius:50%;mix-blend-mode:multiply}
+  .selectors [aria-pressed=true] i{outline:2px solid #9e7244}
+  .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1160px;margin:auto;text-align:left}
+  article{background:#f4e8cb;border:1px solid #e4d4af;border-radius:10px;padding:clamp(18px,2.4vw,36px);display:flex;align-items:start;flex-direction:column}
+  article>small{padding:6px 10px;background:#fffbf0;border-radius:6px}
+  h3{font-size:clamp(22px,2.2vw,32px);line-height:1.1;margin:22px 0 32px}
+  .paper{background:#fffdfa;border-radius:7px;padding:18px;min-height:145px;width:100%;margin-top:auto;display:flex;flex-direction:column;justify-content:center;gap:9px;font-size:13px}
+  .chat b,.chat span{border-radius:8px;padding:9px 11px}.chat b{align-self:end;background:#292016;color:white;font-weight:500}.chat span,.mini span{background:#f5f1e9}
+  .mini small,.export small,aside small{color:#71665a}.mini b{font:22px Georgia,serif}.mini span{padding:5px 8px}
+  .export b{font:32px Georgia,serif}.export span{color:#56694f}
+  aside{max-width:720px;margin:34px auto;padding:24px;border:1px solid #e9e3db;border-radius:14px;background:white;display:grid;gap:10px}
+  q{font-size:26px}aside a{color:#654d3d;text-decoration:underline}aside span,aside a{font-size:14px}
+  .cast{gap:5px;flex-wrap:wrap}.cast i{width:clamp(54px,7.5vw,105px);border-radius:0}.cast [aria-pressed=true]{text-decoration:underline}
+  [hidden]{display:none!important}
+  .devices{background:linear-gradient(120deg,#dcebe7,#f7dfda 46%,#e7e1ef 78%,#d4e6ee)}
+  .device-card{max-width:1120px;margin:auto;background:#fffcf7;padding:clamp(18px,3vw,42px);border-radius:10px}
+  .device-card header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;text-align:left}
+  .device-card a{padding:12px 18px;background:#261d16;border-radius:8px;color:white}
+  .scene{margin-top:28px;background:#efe5da;display:flex;align-items:end;justify-content:space-evenly;overflow:hidden;padding:32px 12px 0;gap:14px}
+  .scene p{align-self:center;font-size:clamp(24px,3.5vw,48px);line-height:1.01;margin:0}
+  .laptop,.phone{text-align:left;background:#f6f0f3;border:6px solid #292322;border-bottom:0;border-radius:10px 10px 0 0;padding:16px;width:35%}
+  .phone{width:17%;border-width:4px}.scene strong{display:block;margin:18px 0;font-size:clamp(24px,4.5vw,58px);line-height:.88;color:#733b61}.phone strong{font-size:clamp(16px,2vw,30px)}.scene small{font:10px monospace}
+  @media(max-width:720px){.panels{grid-template-columns:1fr}.audiences button{padding:9px;font-size:13px}.cast button{padding:2px}.scene{gap:5px}.laptop,.phone{padding:8px}.scene p{font-size:20px}.phone{width:23%}.scene small{font-size:7px}}
+</style>
