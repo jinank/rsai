@@ -1,15 +1,22 @@
 ---
 import { starters } from '../lib/starters';
 const groups = ['All', ...new Set(starters.map(s => s.category))];
+const artwork = /portfolio|website|community|event|course|education/i;
+const artIndex = (slug: string, index: number) => index < 6 ? index :
+  artwork.test(slug) ? 0 : /job|employee|applicant/i.test(slug) ? 3 :
+  /support|partner|proposal|review/i.test(slug) ? 4 : /property|site|vendor/i.test(slug) ? 5 : 2;
 ---
 <section class="market">
   <section class="library" id="templates">
     <header><h2>Explore the starter gallery</h2><p>Pick a concept to customize in your studio.</p><nav aria-label="Template categories">{groups.map((g,i)=><button data-group={g} aria-pressed={i===0}>{g}</button>)}</nav></header>
-    <div class="tiles">{starters.map((s,i)=><a class="tile" href={'/studio?template='+s.slug} data-category={s.category}>
-      {i<6 ? <div class="art-cover" aria-hidden="true" style={{backgroundPosition:(i%2)*100+'% '+Math.floor(i/2)*50+'%'}}></div> :
-        <div class={'cover tone'+i%4} aria-hidden="true"><div class="sample"><small>{s.name}</small><strong>{s.headline}</strong><div>{s.sections.slice(0,3).map(t=><span>{t}</span>)}</div></div></div>}
+    <div class="tiles">{starters.map((s,i)=>{
+      const art = artIndex(s.slug, i);
+      return <a class="tile" href={'/studio?template='+s.slug} data-category={s.category}>
+      <div class:list={['art-cover', { 'art-captioned': i >= 6 }]} aria-hidden="true" style={{backgroundPosition:(art%2)*100+'% '+Math.floor(art/2)*50+'%'}}>
+        {i >= 6 && <div><small>{s.category}</small><strong>{s.name}</strong></div>}
+      </div>
       <div class="caption"><div><b>{s.name}</b><small>{s.category}</small></div><span>↗</span></div>
-    </a>)}</div>
+    </a>})}</div>
     <button class="more" hidden>Show all {starters.length} templates</button>
   </section>
 </section>
@@ -31,6 +38,9 @@ const groups = ['All', ...new Set(starters.map(s => s.category))];
 </script>
 <style>
   .art-cover{aspect-ratio:2.25;background-image:url('/art/gallery.webp');background-size:200% 300%;border-radius:7px}
+  .art-captioned{display:flex;align-items:stretch;overflow:hidden}
+  .art-captioned>div{width:69%;padding:5%;display:grid;align-content:center;gap:7px;background:#fffbf4;color:#33271d;border-right:1px solid #e4d6b6}
+  .art-captioned strong{font:400 clamp(17px,2.3vw,30px)/1.05 Georgia,serif}
   .library header p{margin:0;color:#675d52}.tiles .tile{padding:9px;background:#f3e8cc;border:1px solid #e4d6b6;border-radius:12px}.tiles .caption{padding:12px 5px 4px}
   .market{background:#fcf9f5;color:#281f19;padding:70px 5%;font-family:Inter,Arial,sans-serif}
   .composer{max-width:730px;margin:auto;padding:clamp(64px,9vw,140px) 0;text-align:center}

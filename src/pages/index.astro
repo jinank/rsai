@@ -18,16 +18,10 @@ const plans = [
     cta: 'BUILD YOUR PORTFOLIO', featured: true,
   },
 ];
-const faqs = [
-  { q: 'What do I get?', a: 'A managed software product you can brand, price, and sell.' },
-  { q: 'Do I need to code?', a: 'No. We manage hosting, maintenance, updates, and security.' },
-  { q: 'How do I get paid?', a: 'Connect Stripe securely. Payments go directly to your business.' },
-  { q: 'Do I keep the revenue?', a: 'Yes. You keep 100% of your customer revenue.' },
-];
+const checkout = Astro.url.searchParams.get('checkout');
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rethinksoft', url: siteUrl, potentialAction: { '@type': 'SearchAction', target: `${siteUrl}/opportunities?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'Rethinksoft', url: siteUrl, description },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
 ];
 ---
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home factory-home">
@@ -43,13 +37,13 @@ const jsonLd = [
       <div class="pricing-heading"><h2>Find your plan</h2><p>Start in the free studio or choose managed hosting.</p>
         <div class="price-switch"><button data-basis="annual" aria-pressed="true">Annual price</button><button data-basis="monthly" aria-pressed="false">Monthly equivalent</button></div>
       </div>
-      <div class="offers">{plans.map(plan=><article><small>{plan.name}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p><a href={plan.note==='free'?'/studio':'/start'}>{plan.cta}</a><ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
+      {checkout && <p class="pricing-note" role="status">{checkout === 'cancelled' ? 'Checkout cancelled.' : 'Checkout is currently unavailable. Please try again later.'}</p>}
+      <div class="offers">{plans.map(plan=><article><small>{plan.name}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p>{plan.note==='free' ? <a href="/studio">{plan.cta}</a> : <form method="post" action="/api/checkout"><button name="plan" value={plan.name.toLowerCase()}>{plan.cta}</button></form>}<ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
       <p class="pricing-note">You keep 100% of your customer revenue.</p>
     </div></section>
 
   </div>
 
-  <section class="faq-section simple-faq section" id="faq"><div class="container reveal"><div class="simple-section-head"><div><p class="simple-eyebrow">FAQ</p><h2>Questions, answered.</h2></div><p>Everything you need to start.</p></div><div class="foundry-faq">{faqs.map((item, index) => <details open={index === 0}><summary><span>0{index + 1}</span>{item.q}<i>+</i></summary><p>{item.a}</p></details>)}</div></div></section>
 
 
 </BaseLayout>
@@ -69,7 +63,7 @@ const jsonLd = [
   .offers article:nth-child(2){border-top:7px solid #b7e9ee;padding-top:20px}
   .offers h3{font:400 clamp(27px,3vw,40px) Georgia,serif;margin:12px 0 0}
   .offers p{font:15px/1.5 Inter,sans-serif;min-height:3em}.offers .billing{min-height:0;font-size:13px;color:#786b60}
-  .offers a{display:block;background:#261c14;color:white;text-align:center;padding:12px;border-radius:7px;font-size:13px}
+  .offers a,.offers button{width:100%;border:0;cursor:pointer;display:block;background:#261c14;color:white;text-align:center;padding:12px;border-radius:7px;font-size:13px}
   .offers ul{padding:0;list-style:none}.offers li{border-bottom:1px solid #f1ede6;padding:10px 0;font-size:14px}
   .price-switch{display:inline-flex;padding:4px;margin-top:14px;border-radius:15px;background:#f0ebe4}
   .price-switch button{border:0;background:transparent;padding:8px 14px;color:inherit;cursor:pointer;border-radius:12px}.price-switch [aria-pressed=true]{background:white}

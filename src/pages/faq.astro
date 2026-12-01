@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const faqs = [
+  { q: 'What do I get?', a: 'A managed software product you can brand, price, and sell.' },
+  { q: 'Do I need to code?', a: 'No. We manage hosting, maintenance, updates, and security.' },
+  { q: 'How do I get paid?', a: 'Connect Stripe securely. Payments go directly to your business.' },
+  { q: 'Do I keep the revenue?', a: 'Yes. You keep 100% of your customer revenue.' },
+];
+const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(({q,a}) => ({ '@type': 'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a} })) };
+---
+<BaseLayout title="FAQ | Rethinksoft" description="Answers about Rethinksoft software, setup, and payments." {jsonLd}>
+  <section class="questions container">
+    <h1>Frequently asked questions</h1>
+    {faqs.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  </section>
+</BaseLayout>
+<style>
+  .questions{max-width:760px;padding:72px 20px 100px}
+  h1{font:400 clamp(34px,6vw,54px) Georgia,serif;margin:0 0 32px}
+  details{padding:18px 0;border-top:1px solid #ded8ce}
+  summary{cursor:pointer;font-weight:600}
+  p{line-height:1.6;margin-bottom:0}
+</style>
