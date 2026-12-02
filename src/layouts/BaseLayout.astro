@@ -71,15 +71,76 @@ const imageUrl = new URL(image, Astro.site);
       <a class="header-apply-cta" href="/studio"><span>→</span>Start building</a>
     </header></slot>
     <main><slot /></main>
-    <footer class="site-footer reveal">
-      <div class="footer-grid">
-        <div class="footer-brand"><a class="brand" href="/" aria-label="Rethinksoft home"><span class="brand-wordmark"><span>Rethink</span><em>soft</em></span></a><p>Ready-to-launch software businesses. We manage the technology. You build the customer base.</p></div>
-        <div><p class="eyebrow">Explore</p><a href="/opportunities">Browse All Apps</a><a href="/#journey">How It Works</a><a href="/#pricing">Pricing</a><a href="/company-directory">Company Directory</a><a href="/resources">Resources</a><a href="/faq">FAQ</a></div>
-        <div><p class="eyebrow">Launch</p><a href="/start">Set Up Your Business</a><a href="/deals">RS Deals</a><a href="/tools">Free Tools</a><a href="/open-source">Open Source</a><a href="/partner">Become a Partner</a></div>
-        <div><p class="eyebrow">Network</p><a href="/showcase">Founder Showcase</a><a href="/partner">Become Partner</a><a href="/tools">Free Tools</a><a href="/jobs">Startup Jobs</a><a href="/sell">Submit a Product</a></div>
+    <footer class="brand-footer">
+      <div class="brand-footer-panel">
+        <nav aria-label="Footer navigation">
+          <div>
+            <a href="/#journey">How it works</a><a href="/#pricing">Pricing</a>
+            <a href="/opportunities">Browse apps</a><a href="/studio">Open studio</a>
+          </div>
+          <div>
+            <a href="/resources">Resources</a><a href="/partner">Partner</a>
+            <a href="/faq">FAQ</a>
+          </div>
+        </nav>
+        <a class="footer-wordmark" href="/" aria-label="Rethinksoft home"><span>Rethink</span><span>soft</span></a>
+        <p>© 2026 Rethinksoft. All rights reserved.</p>
       </div>
-      <div class="footer-line"><span>© 2026 Rethinksoft</span><span>We build the software. You build the business.</span><span><i></i> All systems operational</span></div>
+      <a class="footer-home-link" href="/">Rethinksoft home</a>
     </footer>
     <script is:inline src="/site.js"></script>
   </body>
 </html>
+<style>
+  .brand-footer {
+    background: #fdfdff;
+    color: #535967;
+    padding: clamp(36px, 7vw, 100px) clamp(14px, 3vw, 44px) 30px;
+    text-align: center;
+  }
+  .brand-footer-panel {
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: clamp(44px, 8vw, 110px) 12px clamp(24px, 4vw, 52px);
+    border: 1px solid #dce2ef;
+    border-radius: clamp(24px, 5vw, 68px);
+    background: radial-gradient(ellipse at 50% 115%, #dce6ff, transparent 59%), #fff;
+    container-type: inline-size;
+  }
+  .brand-footer nav, .brand-footer nav div {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(12px, 3vw, 40px);
+  }
+  .brand-footer nav { flex-direction: column; }
+  .brand-footer nav a {
+    color: #535967;
+    font-size: clamp(15px, 2vw, 24px);
+  }
+  .brand-footer nav a:hover { color: #2c4b9b; text-decoration: underline; }
+  .footer-wordmark {
+    display: inline-block;
+    margin-top: clamp(34px, 7vw, 92px);
+    white-space: nowrap;
+    font: 700 clamp(36px, 16cqw, 210px)/.95 Inter, system-ui, sans-serif;
+    letter-spacing: -.075em;
+  }
+  .footer-wordmark span {
+    color: #333d52;
+    background: linear-gradient(#303747 12%, #a0a9bd 100%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .footer-wordmark span + span { background-image: linear-gradient(#3659ab 12%, #9baedc 100%); }
+  .brand-footer p { margin: 18px 0 0; font-size: clamp(13px, 1.7vw, 20px); }
+  .footer-home-link {
+    display: inline-block;
+    margin-top: 26px;
+    padding: 10px 19px;
+    border: 1px solid #dce2ef;
+    border-radius: 999px;
+    background: white;
+    color: #283653;
+  }
+</style>
