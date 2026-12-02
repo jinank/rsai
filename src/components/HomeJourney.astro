@@ -1,5 +1,4 @@
 ---
-import film from '../../media/rethinksoft-ai-explainer.mp4?url';
 import StoryStudio from './StoryStudio.astro';
 const modes = [
   {name:'Build', hint:'Describe the website you want to build…', template:'website-generator', shortcuts:[
@@ -21,14 +20,9 @@ const modes = [
         <textarea name="idea" required maxlength="500" aria-label={m.hint} placeholder={m.hint}></textarea>
         <button aria-label={'Open '+m.name+' starter'}>→</button>
       </form>
-      <div class="shortcuts">{m.shortcuts.map(([icon,label,slug])=><a href={'/studio?template='+slug}><span aria-hidden="true">{icon}</span>{label}</a>)}</div>
+      <div class="shortcuts">{m.shortcuts.map(([icon,label,slug])=><a href={'/templates/'+slug}><span aria-hidden="true">{icon}</span>{label}</a>)}</div>
     </div>)}
   </div>
-</section>
-<section class="watch" id="walkthrough">
-  <h2>From a brief to a portfolio</h2>
-  <p>Watch Mira build her website in 37 seconds.</p>
-  <video controls playsinline preload="metadata" src={film+'#t=0.1'} aria-label="Narrated portfolio walkthrough with on-screen captions"></video>
 </section>
 <StoryStudio />
 <script>
@@ -66,8 +60,6 @@ const modes = [
   .shortcuts,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .shortcuts{margin-top:14px}.shortcuts a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;color:inherit;background:#ffffff63;border:1px solid white;border-radius:8px;font-size:15px}
   .shortcuts a:hover,.story-link:hover{background:white}
-  .watch,.stories{padding:clamp(52px,7vw,98px) 5%;background:#fcf9f5}
-  video{display:block;width:min(100%,900px);aspect-ratio:16/9;border-radius:18px;margin:36px auto 0;background:#211e20}
   .stories{padding-top:20px}.story-switch{display:inline-flex;flex-wrap:wrap;justify-content:center;background:#f0ebe4;border-radius:22px;padding:4px;margin:24px 0}.story-switch button{border-radius:20px;font-size:14px}
   h3{font:400 23px Georgia,serif}.steps{max-width:1100px;margin:24px auto;gap:16px;text-align:left}
   article{display:flex;flex-direction:column;align-items:start;background:#f2e6cb;border:1px solid #e8d9ba;border-radius:10px;padding:24px}

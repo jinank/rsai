@@ -133,7 +133,8 @@
     let visible = 0;
     opportunityItems.forEach((item) => {
       const matchesText = !query || item.dataset.search.includes(query);
-      const matchesCategory = opportunityCategory === 'all' || item.dataset.category === opportunityCategory;
+      const matchesCategory = opportunityCategory === 'all' || item.dataset.category === opportunityCategory ||
+        (opportunityCategory === 'available' && item.dataset.available === 'yes');
       item.hidden = !(matchesText && matchesCategory);
       if (!item.hidden) visible++;
     });

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { starters, starterHtml } from '../lib/starters';
 const selected = starters.find(s => s.slug === Astro.url.searchParams.get('template'));
 const idea = Astro.url.searchParams.get('idea')?.trim().slice(0,500);
+if (selected && !idea) return Astro.redirect('/templates/' + selected.slug, 302);
 const name = selected?.name || 'My website';
 const headline = idea || selected?.headline || 'Welcome to my website';
 const sections = selected?.sections || ['Overview', 'Services', 'Contact'];

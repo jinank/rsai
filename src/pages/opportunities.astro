@@ -35,27 +35,31 @@ const shortTitles: Record<string, string> = {
 
   <section class="catalog-shell container" id="all-apps">
     <aside class="catalog-sidebar">
-      <label class="catalog-search"><span>⌕</span><input type="search" data-opportunity-search placeholder="Search apps" aria-label="Search software apps" /></label>
       <nav aria-label="Filter software apps">
         <p>BROWSE</p>
         <button class="active" type="button" data-opportunity-category="all">All apps <span>{opportunities.length}</span></button>
+        <button type="button" data-opportunity-category="available">Available apps</button>
+        <p>CATEGORY</p>
         {categories.map((category) => <button type="button" data-opportunity-category={category.toLowerCase()}>{category}<span>{opportunities.filter((item) => item.category === category).length}</span></button>)}
       </nav>
-      <div class="catalog-sidebar-note"><span>50+</span><p>software businesses planned for the Rethinksoft fleet</p></div>
     </aside>
 
     <div class="catalog-results">
-      <div class="catalog-results-head"><div><p>ALL SOFTWARE</p><h2>Browse all apps</h2></div><span>Showing <b data-opportunity-count>{opportunities.length}</b> apps</span></div>
+      <div class="catalog-toolbar">
+        <label class="catalog-search"><span aria-hidden="true">⌕</span><input type="search" data-opportunity-search placeholder="Search apps" aria-label="Search software apps" /></label>
+        <div role="group" aria-label="Catalog view"><button type="button" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+      </div>
+      <div class="catalog-results-head"><div><p>ALL SOFTWARE</p><h2>Browse all apps</h2></div><span aria-live="polite">Showing <b data-opportunity-count>{opportunities.length}</b> of {opportunities.length} apps</span></div>
       <div class="catalog-mobile-filters" aria-label="Filter software apps on mobile"><button class="active" type="button" data-opportunity-category="all">All</button>{categories.map((category) => <button type="button" data-opportunity-category={category.toLowerCase()}>{category}</button>)}</div>
       <div class="catalog-grid" data-opportunity-list>
         {opportunities.map((item, index) => (
-          <a class="catalog-card reveal" href={`/start?opportunity=${item.slug}`} data-opportunity-item data-search={`${item.name} ${item.category} ${item.audience} ${item.summary}`.toLowerCase()} data-category={item.category.toLowerCase()}>
+          <a class="catalog-card" href={`/templates/${item.slug}`} data-opportunity-item data-available={item.status === 'live' ? 'yes' : 'no'} data-search={`${item.name} ${item.category} ${item.audience} ${item.summary}`.toLowerCase()} data-category={item.category.toLowerCase()}>
             <div class:list={['catalog-preview', `preview-${palette[index % palette.length]}`]}>
               <div class="preview-window"><div class="preview-bar"><i></i><i></i><i></i><span>{item.displayName || shortTitles[item.slug]}</span></div><div class="preview-body"><aside><b>{item.name.slice(0, 1)}</b><i></i><i></i><i></i></aside><main><div class="preview-title"><i></i><i></i></div><div class="preview-metrics"><span></span><span></span><span></span></div><div class="preview-chart"><i></i><i></i><i></i><i></i><i></i></div></main></div></div>
               <div class="catalog-tags"><span>{item.category}</span><span>Managed software</span></div>
               <b class:list={['app-status', item.status === 'live' && 'live']}>{item.status === 'live' ? 'LIVE' : 'COMING SOON'}</b>
             </div>
-            <div class="catalog-card-copy"><h3>{item.displayName || shortTitles[item.slug]}</h3><p>{item.summary}</p><div><span>FOR {item.audience}</span><strong>{item.status === 'live' ? 'EXPLORE' : 'VIEW APP'} <i>→</i></strong></div></div>
+            <div class="catalog-card-copy"><h3>{item.displayName || shortTitles[item.slug] || item.name}</h3><p>{item.summary}</p><div><span>{item.audience}</span><strong>View details <i>→</i></strong></div></div>
           </a>
         ))}
       </div>
@@ -65,3 +69,22 @@ const shortTitles: Record<string, string> = {
 
   <section class="catalog-final"><div class="container"><div><p>CAN'T FIND YOUR SOFTWARE?</p><h2>Tell us what to<br />build next.</h2></div><a href="/start"><span>→</span> REQUEST AN APP</a></div></section>
 </BaseLayout>
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-opportunity-list]');
+  const controls = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  controls.forEach(button => button.addEventListener('click', () => {
+    grid?.classList.toggle('catalog-list', button.dataset.view === 'list');
+    controls.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+  }));
+</script>
+<style>
+  .catalog-toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-bottom:20px; }
+  .catalog-toolbar .catalog-search { flex:1 1 210px; max-width:500px; margin:0; background:white; }
+  .catalog-toolbar button { border:1px solid #d1e6ec; background:white; color:#281f19; border-radius:7px; padding:9px 14px; cursor:pointer; }
+  .catalog-toolbar button[aria-pressed=true] { background:#265770; color:white; }
+  .catalog-sidebar nav { background:#fffdfa; border:1px solid #e8e1d7; border-radius:12px; padding:14px; }
+  .catalog-list { grid-template-columns:1fr; }
+  .catalog-list .catalog-card { display:grid; grid-template-columns:minmax(160px, 32%) minmax(0, 1fr); min-height:0; }
+  .catalog-card[hidden] { display:none; }
+  @media(max-width:580px) { .catalog-list .catalog-card { grid-template-columns:1fr; } }
+</style>

@@ -11,7 +11,7 @@ const artIndex = (slug: string, index: number) => index < 6 ? index :
     <header><h2>Explore the starter gallery</h2><p>Pick a concept to customize in your studio.</p><nav aria-label="Template categories">{groups.map((g,i)=><button data-group={g} aria-pressed={i===0}>{g}</button>)}</nav></header>
     <div class="tiles">{starters.map((s,i)=>{
       const art = artIndex(s.slug, i);
-      return <a class="tile" href={'/studio?template='+s.slug} data-category={s.category}>
+      return <a class="tile" href={'/templates/'+s.slug} data-category={s.category}>
       <div class:list={['art-cover', { 'art-captioned': i >= 6 }]} aria-hidden="true" style={{backgroundPosition:(art%2)*100+'% '+Math.floor(art/2)*50+'%'}}>
         {i >= 6 && <div><small>{s.category}</small><strong>{s.name}</strong></div>}
       </div>

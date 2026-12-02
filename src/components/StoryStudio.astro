@@ -28,9 +28,6 @@ const portrait = (i:number) => `background-position:${(i%3)*50}% ${Math.floor(i/
   </div>)}
   <div class="cast" aria-label="Explore all story characters">{stories.map(([name],i)=><button data-cast={i} aria-pressed={i===0}><i style={portrait(i)}></i>{name}</button>)}</div>
 </section>
-<section class="devices"><div class="device-card"><header><h2>Your studio, on any screen</h2><a href="/studio">Open web studio ↗</a></header>
-  <div class="scene" aria-hidden="true"><div class="laptop"><small>STUDIO MIRA</small><strong>Selected<br/><em>work.</em></strong></div><p>One website.<br/>Every screen.</p><div class="phone"><small>STUDIO MIRA</small><strong>Selected<br/>work.</strong></div></div>
-</div></section>
 <script>
   const saved = [0,3,6];
   function select(i:number) {
@@ -52,8 +49,8 @@ const portrait = (i:number) => `background-position:${(i%3)*50}% ${Math.floor(i/
   });
 </script>
 <style>
-  .storybook,.devices{background:#fcf9f5;color:#2c2119;text-align:center;padding:65px 5%}
-  h2,h3,q,.scene p,.scene strong{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+  .storybook{background:#fcf9f5;color:#2c2119;text-align:center;padding:65px 5%}
+  h2,h3,q{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
   h2{font-size:clamp(32px,4vw,50px);line-height:1.06;margin:0}
   .storybook>p{color:#69605a;margin:15px auto 36px}
   button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
@@ -77,13 +74,5 @@ const portrait = (i:number) => `background-position:${(i%3)*50}% ${Math.floor(i/
   q{font-size:26px}aside a{color:#654d3d;text-decoration:underline}aside span,aside a{font-size:14px}
   .cast{gap:5px;flex-wrap:wrap}.cast i{width:clamp(54px,7.5vw,105px);border-radius:0}.cast [aria-pressed=true]{text-decoration:underline}
   [hidden]{display:none!important}
-  .devices{background:linear-gradient(120deg,#dcebe7,#f7dfda 46%,#e7e1ef 78%,#d4e6ee)}
-  .device-card{max-width:1120px;margin:auto;background:#fffcf7;padding:clamp(18px,3vw,42px);border-radius:10px}
-  .device-card header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;text-align:left}
-  .device-card a{padding:12px 18px;background:#261d16;border-radius:8px;color:white}
-  .scene{margin-top:28px;background:#efe5da;display:flex;align-items:end;justify-content:space-evenly;overflow:hidden;padding:32px 12px 0;gap:14px}
-  .scene p{align-self:center;font-size:clamp(24px,3.5vw,48px);line-height:1.01;margin:0}
-  .laptop,.phone{text-align:left;background:#f6f0f3;border:6px solid #292322;border-bottom:0;border-radius:10px 10px 0 0;padding:16px;width:35%}
-  .phone{width:17%;border-width:4px}.scene strong{display:block;margin:18px 0;font-size:clamp(24px,4.5vw,58px);line-height:.88;color:#733b61}.phone strong{font-size:clamp(16px,2vw,30px)}.scene small{font:10px monospace}
-  @media(max-width:720px){.panels{grid-template-columns:1fr}.audiences button{padding:9px;font-size:13px}.cast button{padding:2px}.scene{gap:5px}.laptop,.phone{padding:8px}.scene p{font-size:20px}.phone{width:23%}.scene small{font-size:7px}}
+  @media(max-width:720px){.panels{grid-template-columns:1fr}.audiences button{padding:9px;font-size:13px}.cast button{padding:2px}}
 </style>

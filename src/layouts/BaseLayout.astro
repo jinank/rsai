@@ -19,6 +19,7 @@ import '../styles/hub-pages.css';
 import '../styles/story-refine.css';
 import '../styles/sprint-setup.css';
 import '../styles/pivot.css';
+import '../styles/site-theme.css';
 
 interface Props {
   title: string;
@@ -54,7 +55,7 @@ const imageUrl = new URL(image, Astro.site);
     <title>{title}</title>
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body class={pageClass}>
+  <body class:list={[pageClass, { 'inner-theme': Astro.url.pathname !== '/' }]}>
     <slot name="header"><header class="site-header">
       <a class="brand" href="/" aria-label="Rethinksoft home"><span class="brand-wordmark"><span>Rethink</span><em>soft</em></span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open menu">

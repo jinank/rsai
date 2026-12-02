@@ -1,0 +1,95 @@
+:root {
+  --rs-paper: #fcf9f5;
+  --rs-ink: #281f19;
+  --rs-muted: #615e58;
+  --rs-border: #e8e1d7;
+  --rs-sky: radial-gradient(ellipse at 48% 36%, #e6f8ff 8%, transparent 60%),
+    radial-gradient(ellipse at 6% 73%, #e1f5ff 9%, transparent 38%),
+    radial-gradient(#ffffff91 1px, transparent 1.3px),
+    linear-gradient(120deg, #bce5fa, #daf4ff 50%, #b6e4f9);
+}
+
+body.inner-theme {
+  background: var(--rs-paper);
+  color: var(--rs-ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.inner-theme > main h1,
+.inner-theme > main h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+
+.inner-theme > main h1 {
+  font-size: clamp(34px, 5vw, 68px);
+  overflow-wrap: anywhere;
+}
+
+.inner-theme > main h1 em,
+.inner-theme > main h2 em {
+  color: #265770;
+  font-style: normal;
+}
+
+.inner-theme > main :is(.hub-hero, .resource-hero, .catalog-hero, .pivot-hero, .directory-hero, .detail-hero, .community-hero, .tools-hero, .creator-hero, .compact-deals-hero) {
+  background: var(--rs-sky);
+  background-size: auto, auto, 8px 8px, auto;
+  color: var(--rs-ink);
+  border-color: #d1e6ec;
+}
+
+.inner-theme > main :is(.foundry-grid, .catalog-line-art) {
+  display: none;
+}
+
+.inner-theme > main :is(.detail-page, .studio, .catalog-shell) {
+  background: var(--rs-paper);
+  color: var(--rs-ink);
+}
+
+.inner-theme > main .detail-top h1 {
+  font-size: clamp(34px, 4.2vw, 58px);
+}
+
+.inner-theme > main :is(.catalog-card, .detail-grid .block, .resource-card, .hub-card, .founder-start-form) {
+  background: #fffdfa;
+  border-color: var(--rs-border);
+  border-radius: 12px;
+}
+
+.inner-theme > main :is(.detail-summary, .detail-brand, .hub-hero, .resource-hero) p {
+  color: var(--rs-muted);
+}
+
+.inner-theme > main :is(.hub-primary, .foundry-primary, .button:not(.secondary), #download) {
+  color: #fff;
+  background: #261e19;
+  border-color: #261e19;
+  box-shadow: none;
+  border-radius: 8px;
+}
+
+.inner-theme .site-header {
+  background: #e1f5fd;
+  border-color: #d1e6ec;
+  box-shadow: none;
+}
+
+.inner-theme .site-header .brand-wordmark :is(span, em) {
+  color: var(--rs-ink);
+}
+
+.inner-theme .site-header .header-apply-cta {
+  background: #261e19;
+  color: white;
+  border-color: #261e19;
+  border-radius: 8px;
+}
+
+.inner-theme .site-header .header-apply-cta span {
+  background: transparent;
+  color: inherit;
+}

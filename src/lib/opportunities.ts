@@ -18,6 +18,16 @@ export type Opportunity = {
 };
 
 const comingSoonOpportunities: Opportunity[] = [
+  ...[
+    ['storefront-studio', 'Storefront Studio', 'Retail & Ecommerce', 'Independent retailers', 'Organize products, collections, and orders for a branded online shop.'],
+    ['support-inbox', 'Support Inbox', 'Customer Support', 'Customer service teams', 'Route incoming questions, assign tickets, and keep conversation history in one place.'],
+    ['agency-project-hub', 'Agency Project Hub', 'Project Management', 'Agency teams', 'Track milestones, client approvals, and project handoffs.'],
+  ].map(([slug, name, category, audience, summary]): Opportunity => ({
+    slug, name, displayName: name, category, audience, summary, score: 0,
+    market: 'Emerging', competition: 'Medium', buildDifficulty: 'Medium', revenuePotential: 'Medium',
+    customerPrice: 'To be confirmed', status: 'coming-soon',
+    why: [], risks: ['Scope and integrations are subject to validation.'], validate: [],
+  })),
   {
     slug: 'ai-interview-coach', name: 'AI Interview Coach', category: 'Recruiting', audience: 'Job seekers, career coaches, and recruiting teams',
     summary: 'Role-specific mock interviews with structured feedback and measurable improvement.', score: 82, market: 'Strong', competition: 'Medium', buildDifficulty: 'Low', revenuePotential: 'High', customerPrice: '$19 to $49/mo',
