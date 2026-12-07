@@ -13,8 +13,10 @@ const features = opportunity
   : item.sections;
 const related = starters.filter(other => other.slug !== item.slug && other.category === item.category).slice(0, 3);
 const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
+const preview = starterHtml(item.name, item.headline, opportunity ? [category, 'Projects', 'Activity'] : item.sections, '#265770')
+  .replace('</style>', 'body{font:14px system-ui;background:#fbfdfe}h1{font:650 clamp(24px,5vw,38px)/1.12 system-ui;margin:6% 0}h2{font-size:15px}article{padding:14px}</style>');
 ---
-<BaseLayout title={item.name + ' | Rethinksoft'} description={summary}>
+<BaseLayout title={item.name + ' | Rethinksoft'} description={summary} pageClass="template-product-page">
   <section class="product-heading">
     <div class="product-width">
       <a href="/#templates">← All templates</a>
@@ -41,7 +43,7 @@ const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
       <section id="overview">
         <figure data-preview>
           <div class="product-preview-controls"><span>Starter preview</span><div role="group" aria-label="Preview width"><button type="button" data-width="desktop" aria-pressed="true">Desktop</button><button type="button" data-width="mobile" aria-pressed="false">Mobile</button></div></div>
-          <div class="preview-stage"><iframe title={item.name + ' starter layout preview'} sandbox="" srcdoc={starterHtml(item.name, item.headline, opportunity ? [category, 'Projects', 'Activity'] : item.sections, '#265770')}></iframe></div>
+          <div class="preview-stage"><iframe title={item.name + ' starter layout preview'} sandbox="" srcdoc={preview}></iframe></div>
           <figcaption>Illustrative layout. Live functionality depends on your setup.</figcaption></figure>
         <h2>About {item.name}</h2><p>{summary}</p>
       </section>
@@ -68,27 +70,41 @@ const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
   }));
 </script>
 <style>
-  .product-width { width: min(1130px, 92%); margin-inline: auto; }
-  .product-heading { padding: clamp(35px, 6vw, 78px) 0 24px; }
-  .product-heading h1 { margin: 12px 0; }
+  :global(body.template-product-page) {
+    --rs-border: #e1e8ea;
+    --rs-muted: #52616b;
+    background: #fff;
+    color: #18272f;
+  }
+  .product-width { width: min(1320px, 92%); margin-inline: auto; font-size: 15px; line-height: 1.6; }
+  .product-heading { padding: clamp(28px, 4vw, 56px) 0 0; }
+  .product-heading h1, .product-width h2 {
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -.035em;
+  }
+  .product-heading h1 { margin: 10px 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.18; }
+  .product-width h2 { font-size: clamp(20px, 2.2vw, 26px); }
+  .product-heading a, .product-heading p:first-of-type { font-size: 13px; color: var(--rs-muted); }
   .product-heading p { max-width: 64ch; line-height: 1.6; }
-  .product-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 310px); gap: clamp(20px, 4vw, 50px); padding-block: 35px 56px; }
-  .product-options { grid-column: 2; grid-row: 1; align-self: start; background: #fffdfa; border: 1px solid var(--rs-border); border-radius: 20px; padding: 24px; box-shadow: 0 14px 36px #281f1909; }
+  .product-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 23vw, 260px); gap: clamp(20px, 3vw, 40px); padding-block: 18px 40px; }
+  .product-options { grid-column: 2; grid-row: 1; align-self: start; background: #fff; border: 1px solid var(--rs-border); border-radius: 14px; padding: 20px; font-size: 14px; box-shadow: 0 8px 28px #18272f0a; }
   .plan-label { color: var(--rs-muted); margin: 0 0 7px; }
-  .product-options .plan-price { font-size: 44px; margin-bottom: 12px; }
+  .product-options .plan-price { font-size: 34px; margin-bottom: 8px; }
   .plan-price small { font: 14px Inter, sans-serif; }
   .plan-compare { display: block; text-align: center; padding: 10px; border: 1px solid var(--rs-border); border-radius: 8px; }
   .plan-list { margin-top: 22px; }
   .plan-list summary strong { margin-left: 5px; font-size: 13px; }
   .plan-list details[open] { border-color: #9ec9d9; background: #f1f9fb; }
   .product-options h2, .product-content nav { margin-top: 0; }
-  .product-action { display: block; color: white; background: #261e19; border-radius: 8px; padding: 12px; text-align: center; margin: 18px 0 12px; }
+  .product-action { display: block; color: white; background: #24576e; border-radius: 8px; padding: 10px 14px; text-align: center; margin: 16px 0 10px; font-weight: 600; }
+  .product-action:hover { background: #193f51; color: white; }
   .product-options dt { font-weight: 600; margin-top: 14px; }
   .product-options dd { margin: 4px 0 0; }
   .product-content { grid-column: 1; grid-row: 1; min-width: 0; }
   .product-content nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--rs-border); padding-bottom: 12px; }
   .product-content section { margin-top: 28px; scroll-margin-top: 24px; }
-  figure { margin: 0 0 42px; background: var(--rs-sky); background-size: auto, auto, 8px 8px, auto; border-radius: 20px; padding: clamp(12px, 2vw, 24px); }
+  figure { margin: 0 0 24px; background: #e9f4f5; border-radius: 14px; padding: clamp(12px, 2vw, 22px); }
   .product-preview-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: 13px; }
   .product-preview-controls button { border: 1px solid #aac9d3; background: #fff; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
   .product-preview-controls button[aria-pressed=true] { background: #265770; color: #fff; }
@@ -96,7 +112,7 @@ const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
   [data-preview="mobile"] iframe { max-width: 360px; height: 460px; }
   figcaption { margin-top: 8px; font-size: 13px; }
   .feature-grid { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
-  .feature-grid li, details { background: #fffdfa; border: 1px solid var(--rs-border); border-radius: 9px; padding: 14px; }
+  .feature-grid li, details { background: #f6f8f9; border: 1px solid var(--rs-border); border-radius: 9px; padding: 14px; }
   details + details { margin-top: 8px; }
   summary { cursor: pointer; }
   .related-products { padding-bottom: 32px; }
