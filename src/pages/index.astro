@@ -27,11 +27,19 @@ const jsonLd = [
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home factory-home">
   <header slot="header" class="topbar">
     <a class="wordmark" href="/">Rethinksoft</a>
-    <nav aria-label="Homepage navigation"><a href="#build">Build</a><a href="#grow">Grow</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Homepage navigation"><a href="#build">Build</a><a href="#grow">Grow</a><a href="#marketing">Marketing</a><a href="#pricing">Pricing</a></nav>
     <a class="start-link" href="/studio">Get started</a>
   </header>
   <HomeJourney />
   <Marketplace />
+  <section id="marketing" class="marketing" aria-labelledby="marketing-heading">
+    <h2 id="marketing-heading">Marketing</h2>
+    <p>Give your business a clear look and introduce it with video.</p>
+    <div class="marketing-projects">
+      <a href="https://design.rethinksoft.com/"><small>Design</small><strong>Rethinksoft Design</strong><span>Explore design for your brand and campaigns ↗</span></a>
+      <a href="https://launchvideo.in/"><small>Video</small><strong>LaunchVideo</strong><span>Explore video for your next launch ↗</span></a>
+    </div>
+  </section>
   <div class="simple-home">
     <section class="pricing-section section" id="pricing"><div class="container reveal">
       <div class="pricing-heading"><h2>Find your plan</h2><p>Start in the free studio or choose managed hosting.</p>
@@ -58,6 +66,14 @@ const jsonLd = [
   });
 </script>
 <style>
+  .marketing { background:#fcf9f5; color:#281f19; text-align:center; padding:56px 5%; }
+  .marketing h2 { font:400 clamp(32px,4vw,48px)/1.05 Georgia,serif; margin:0; }
+  .marketing p { color:#615e58; }
+  .marketing-projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:16px; max-width:900px; margin:28px auto 0; }
+  .marketing-projects a { display:grid; gap:10px; text-align:left; padding:24px; color:inherit; background:#fff; border:1px solid #e8e1d7; border-radius:14px; }
+  .marketing-projects a:hover { border-color:#80aabd; }
+  .marketing-projects strong { font:400 28px Georgia,serif; }
+  .marketing-projects small,.marketing-projects span { color:#265770; }
   .offers{max-width:1070px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .offers article{border-radius:14px;border:1px solid #e8e1d7;background:white;padding:26px;color:#30251d}
   .offers article:nth-child(2){border-top:7px solid #b7e9ee;padding-top:20px}
