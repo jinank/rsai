@@ -1,6 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const links = [
+  { href: '/#templates', title: 'Templates', text: 'Pick a starter website' },
+  { href: '/opportunities', title: 'Browse apps', text: 'Find software to brand and sell' },
+  { href: '/faq', title: 'FAQ', text: 'Answers about plans and setup' },
+];
 ---
-<BaseLayout title="Product Not Found | Rethinksoft" description="That software product has not been reviewed yet.">
-  <section class="hero container"><p class="eyebrow">Error 404</p><h1>Product not<br /><em>found.</em></h1><div class="hero-copy"><p>This product has not been reviewed yet, or the address may have changed.</p></div><a class="button" href="/">← Return to the index</a></section>
+<BaseLayout title="Page Not Found | Rethinksoft" description="That page could not be found." noindex={true}>
+  <section class="lost container">
+    <p class="eyebrow">Error 404</p>
+    <h1>We couldn't find that page</h1>
+    <p>The address may have changed, or the page no longer exists. Try one of these instead.</p>
+    <div class="lost-links">{links.map(link => <a href={link.href}><strong>{link.title}</strong><span>{link.text} →</span></a>)}</div>
+  </section>
 </BaseLayout>
+<style>
+  .lost{max-width:760px;padding:72px 0 100px}
+  :global(.inner-theme) .lost h1{margin:10px 0 14px}
+  :global(.inner-theme) .lost-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+  :global(.inner-theme) .lost-links a{display:grid;gap:6px;padding:20px;background:#fff;border:1px solid #e8e1d7;border-radius:14px;color:#281f19}
+  :global(.inner-theme) .lost-links a:hover{border-color:#80aabd}
+  :global(.inner-theme) .lost-links span{color:#615e58;font-size:14px}
+</style>

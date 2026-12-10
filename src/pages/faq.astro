@@ -1,23 +1,59 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const faqs = [
-  { q: 'What do I get?', a: 'A managed software product you can brand, price, and sell.' },
-  { q: 'Do I need to code?', a: 'No. We manage hosting, maintenance, updates, and security.' },
-  { q: 'How do I get paid?', a: 'Connect Stripe securely. Payments go directly to your business.' },
-  { q: 'Do I keep the revenue?', a: 'Yes. You keep 100% of your customer revenue.' },
+const groups = [
+  {
+    name: 'Getting started',
+    faqs: [
+      { q: 'What do I get?', a: 'A managed software product you can brand, price, and sell.' },
+      { q: 'Do I need to code?', a: 'No. We manage hosting, maintenance, updates, and security.' },
+      { q: 'Can I try it for free?', a: 'Yes. The website studio is free: pick a starter, edit your brand and sections, and download the HTML.' },
+    ],
+  },
+  {
+    name: 'Plans and payments',
+    faqs: [
+      { q: 'How much does it cost?', a: 'Studio is free. Launch is $499 a year for one software business. Portfolio is $999 a year for up to three, with priority support.' },
+      { q: 'How do I get paid?', a: 'Connect Stripe securely. Payments go directly to your business.' },
+      { q: 'Do I keep the revenue?', a: 'Yes. You keep 100% of your customer revenue.' },
+      { q: 'Can I use my own brand and domain?', a: 'Yes. Paid plans include a custom brand and domain.' },
+    ],
+  },
 ];
+const faqs = groups.flatMap(group => group.faqs);
 const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(({q,a}) => ({ '@type': 'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a} })) };
 ---
 <BaseLayout title="FAQ | Rethinksoft" description="Answers about Rethinksoft software, setup, and payments." {jsonLd}>
   <section class="questions container">
+    <p class="eyebrow">Help</p>
     <h1>Frequently asked questions</h1>
-    {faqs.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <p class="lede">Quick answers about building, launching and getting paid.</p>
+    {groups.map(group => (
+      <div class="group">
+        <h2>{group.name}</h2>
+        {group.faqs.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    ))}
+    <aside class="ask">
+      <div><h2>Still have a question?</h2><p>Tell us what you want to launch and we will help you choose.</p></div>
+      <a class="button" href="/start">Share your requirements</a>
+    </aside>
   </section>
 </BaseLayout>
 <style>
-  .questions{max-width:760px;padding:72px 20px 100px}
-  h1{font:400 clamp(34px,6vw,54px) Georgia,serif;margin:0 0 32px}
-  details{padding:18px 0;border-top:1px solid #ded8ce}
-  summary{cursor:pointer;font-weight:600}
-  p{line-height:1.6;margin-bottom:0}
+  .questions{max-width:760px;padding:48px 0 100px}
+  :global(.inner-theme) .questions h1{margin:10px 0 0}
+  :global(.inner-theme) .questions .lede{margin:14px 0 8px;font-size:18px}
+  :global(.inner-theme) .questions .group{margin-top:40px}
+  :global(.inner-theme) .questions .group h2{font-size:26px;margin:0 0 8px}
+  :global(.inner-theme) .questions details{border-top:1px solid #e8e1d7;border-bottom:0!important}
+  :global(.inner-theme) .questions .group details:last-child{border-bottom:1px solid #e8e1d7!important}
+  :global(.inner-theme) .questions summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:600;font-size:17px;list-style:none}
+  :global(.inner-theme) .questions summary::-webkit-details-marker{display:none}
+  :global(.inner-theme) .questions summary::after{content:'+';font-size:22px;line-height:1;color:#265770}
+  :global(.inner-theme) .questions details[open] summary::after{content:'−'}
+  :global(.inner-theme) .questions details p{line-height:1.6;margin:0 0 20px;max-width:620px}
+  :global(.inner-theme) .questions .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:56px;padding:28px;border:1px solid #e8e1d7;border-radius:14px;background:#fff}
+  :global(.inner-theme) .questions .ask h2{font-size:26px;margin:0}
+  :global(.inner-theme) .questions .ask p{margin:6px 0 0}
+  :global(.inner-theme) .questions .ask .button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-size:15px}
 </style>

@@ -29,9 +29,8 @@ const jsonLd = [
   ] },
 ];
 ---
-<BaseLayout {title} {description} image={`/og/${app.slug}.png`} {jsonLd}>
+<BaseLayout {title} {description} image={`/og/${app.slug}.png`} {jsonLd} crumbs={[{ label: 'Resources', href: '/resources' }, { label: 'Product research', href: '/directory' }, { label: app.name }]}>
   <div class="detail-page">
-  <div class="container crumbs"><a href="/">HOME</a> / <a href="/directory">{app.category.toUpperCase()}</a> / <span>{app.name.toUpperCase()}</span></div>
   <section class="detail-hero">
     <div class="container">
       <div class="detail-top">

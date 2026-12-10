@@ -29,7 +29,7 @@ const recommendation = weakest?.[0] === 'Distribution'
     ? 'Turn interest into a paid commitment. Ask current prospects for a specific pilot decision and document every objection.'
     : 'Choose the smallest product change that improves time to value, then put it in front of five real users this week.';
 ---
-<BaseLayout {title} {description} pageClass="founder-os-page pivot-page" noindex={true}>
+<BaseLayout {title} {description} pageClass="founder-os-page pivot-page" noindex={true} crumbs={[{ label: 'Your business' }]}>
   {business ? (
     <>
       <section class="founder-os-head">

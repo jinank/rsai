@@ -20,6 +20,7 @@ import '../styles/story-refine.css';
 import '../styles/sprint-setup.css';
 import '../styles/pivot.css';
 import '../styles/site-theme.css';
+import '../styles/inner.css';
 
 interface Props {
   title: string;
@@ -28,8 +29,39 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   pageClass?: string;
   noindex?: boolean;
+  /** Breadcrumb trail after "Home". Defaults to a label for the current section. */
+  crumbs?: { label: string; href?: string }[];
 }
-const { title, description, image = '/og/home.png', jsonLd, pageClass, noindex = false } = Astro.props;
+const { title, description, image = '/og/home.png', jsonLd, pageClass, noindex = false, crumbs } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const navLinks = [
+  { label: 'Templates', href: '/#templates', match: ['/templates', '/studio'] },
+  { label: 'Browse apps', href: '/opportunities', match: ['/opportunities', '/directory', '/start'] },
+  { label: 'Pricing', href: '/#pricing', match: [] },
+  { label: 'Resources', href: '/resources', match: ['/resources', '/tools', '/deals', '/company-directory', '/open-source', '/news', '/jobs', '/showcase', '/sell', '/partner', '/sprint-setup'] },
+  { label: 'FAQ', href: '/faq', match: ['/faq'] },
+];
+const isCurrent = (link: { href: string; match: string[] }) => link.match.some(prefix => path === prefix || path.startsWith(prefix + '/')) || (crumbs?.[0]?.href === link.href && link.match.length > 0);
+const sectionLabels: Record<string, { label: string; href: string; parent?: { label: string; href: string } }> = {
+  '/opportunities': { label: 'Browse apps', href: '/opportunities' },
+  '/studio': { label: 'Website studio', href: '/studio' },
+  '/start': { label: 'Set up your business', href: '/start' },
+  '/faq': { label: 'FAQ', href: '/faq' },
+  '/resources': { label: 'Resources', href: '/resources' },
+  '/photo-to-video': { label: 'Photo to video', href: '/photo-to-video' },
+  '/partner': { label: 'Partner', href: '/partner' },
+};
+const resourcesCrumb = { label: 'Resources', href: '/resources' };
+for (const [slug, label] of [['/tools', 'Free tools'], ['/deals', 'RS Deals'], ['/company-directory', 'Company directory'], ['/open-source', 'Open source'], ['/news', 'News'], ['/jobs', 'Jobs'], ['/showcase', 'Showcase'], ['/sell', 'Sell'], ['/sprint-setup', 'Sprint setup'], ['/directory', 'Product research']]) {
+  sectionLabels[slug] = { label, href: slug, parent: resourcesCrumb };
+}
+type Crumb = { label: string; href?: string };
+const autoCrumbs = ((): Crumb[] => {
+  const section = sectionLabels[path];
+  if (!section) return [];
+  return [...(section.parent ? [section.parent] : []), { label: section.label }];
+})();
+const crumbTrail: Crumb[] = path === '/' ? [] : [{ label: 'Home', href: '/' }, ...(crumbs ?? autoCrumbs)];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 ---
@@ -56,21 +88,25 @@ const imageUrl = new URL(image, Astro.site);
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class:list={[pageClass, { 'inner-theme': Astro.url.pathname !== '/' }]}>
-    <slot name="header"><header class="site-header">
-      <a class="brand" href="/" aria-label="Rethinksoft home"><span class="brand-wordmark"><span>Rethink</span><em>soft</em></span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-      <nav id="site-navigation" aria-label="Primary navigation">
-        <a href="/#journey">How it works</a>
-        <a href="/#templates">Templates</a>
-        <a href="/#pricing">Pricing</a>
-        <a href="/resources">Resources</a>
-        <a href="/deals">RS Deals</a>
-        <a class="mobile-apply-link" href="/opportunities">Choose software</a>
+    <slot name="header"><header class="rs-header">
+      <a class="rs-wordmark" href="/">Rethinksoft</a>
+      <nav class="rs-nav" aria-label="Primary navigation">
+        {navLinks.map(link => <a href={link.href} aria-current={isCurrent(link) ? 'page' : undefined}>{link.label}</a>)}
       </nav>
-      <a class="header-apply-cta" href="/studio"><span>→</span>Start building</a>
+      <a class="rs-start" href="/studio">Get started</a>
+      <details class="rs-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          {navLinks.map(link => <a href={link.href} aria-current={isCurrent(link) ? 'page' : undefined}>{link.label}</a>)}
+          <a class="rs-menu-cta" href="/studio">Get started</a>
+        </nav>
+      </details>
     </header></slot>
+    {crumbTrail.length > 1 && (
+      <nav class="rs-crumbs" aria-label="Breadcrumb"><ol>
+        {crumbTrail.map((crumb, index) => <li>{index === crumbTrail.length - 1 ? <span aria-current="page">{crumb.label}</span> : <a href={crumb.href}>{crumb.label}</a>}</li>)}
+      </ol></nav>
+    )}
     <main><slot /></main>
     <footer class="brand-footer">
       <div class="brand-footer-panel">
@@ -80,7 +116,7 @@ const imageUrl = new URL(image, Astro.site);
             <a href="/opportunities">Browse apps</a><a href="/studio">Open studio</a>
           </div>
           <div>
-            <a href="/resources">Resources</a><a href="/partner">Partner</a>
+            <a href="/resources">Resources</a>
             <a href="/faq">FAQ</a><a href="/#marketing">Marketing</a>
           </div>
         </nav>

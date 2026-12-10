@@ -16,10 +16,9 @@ const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
 const preview = starterHtml(item.name, item.headline, opportunity ? [category, 'Projects', 'Activity'] : item.sections, '#265770')
   .replace('</style>', 'body{font:14px system-ui;background:#fbfdfe}h1{font:650 clamp(24px,5vw,38px)/1.12 system-ui;margin:6% 0}h2{font-size:15px}article{padding:14px}</style>');
 ---
-<BaseLayout title={item.name + ' | Rethinksoft'} description={summary} pageClass="template-product-page">
+<BaseLayout title={item.name + ' | Rethinksoft'} description={summary} pageClass="template-product-page" crumbs={[{ label: 'Templates', href: '/#templates' }, { label: item.name }]}>
   <section class="product-heading">
     <div class="product-width">
-      <a href="/#templates">← All templates</a>
       <p>{category} · {opportunity && opportunity.status !== 'live' ? 'Coming soon' : 'Product overview'}</p>
       <h1>{item.name}</h1>
       <p>{summary}</p>

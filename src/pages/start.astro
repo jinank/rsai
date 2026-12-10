@@ -8,12 +8,11 @@ const description = 'Choose your software, add your brand and business details, 
 const categories = [...new Set(opportunities.map((item) => item.category))].sort();
 ---
 <BaseLayout {title} {description} pageClass="hub-page pivot-page start-page">
-  <section class="pivot-hero compact">
-    <div class="foundry-grid" aria-hidden="true"></div>
-    <div class="container pivot-hero-inner">
-      <p class="foundry-kicker"><span class="foundry-kicker-mark">R</span><span>SOFTWARE BUSINESS SETUP</span></p>
-      <h1>Make the software<br /><em>your business.</em></h1>
-      <p>Choose your product, tell us about your brand, and prepare everything needed to launch. No coding required.</p>
+  <section class="pivot-hero compact rs-page-head">
+    <div class="container">
+      <p class="eyebrow">Set up your business</p>
+      <h1>Make the software <em>your business</em></h1>
+      <p>Pick a product, tell us about your brand, and we prepare everything you need to launch. No coding needed.</p>
     </div>
   </section>
 
