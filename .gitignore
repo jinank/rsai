@@ -7,3 +7,4 @@ data/site.db-shm
 data/site.db-wal
 .env
 *.log
+data/private/

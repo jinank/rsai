@@ -1,0 +1,316 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pagePath, skillsGuide, skillsGuideKey, stripeSessionId } from '../../lib/skills-guide';
+
+const ordering = Boolean(skillsGuideKey());
+const order = Astro.url.searchParams.get('order');
+const sessionId = stripeSessionId(Astro.url.searchParams.get('session_id'));
+const paid = order === 'paid' && sessionId;
+const notices = new Map([
+  ['cancelled', 'Checkout cancelled. Nothing was charged.'],
+  ['error', 'Checkout is temporarily unavailable. Please try again in a few minutes.'],
+  ['unavailable', 'The guide isn’t on sale just yet. Please check back soon.'],
+  ['unpaid', 'We couldn’t confirm that payment. If you were charged, reply to your Stripe receipt and we’ll send the PDF.'],
+]);
+const notice = order && notices.get(order);
+const price = `$${(skillsGuide.cents / 100).toFixed(0)}`;
+
+const sheets = [
+  ['0', 'Install', 'Set up any skill with one command, or by copying a folder. Plus a nine-line install checklist in the order to run it.'],
+  ['1', 'The designer', 'Four skills that give Claude taste: one plans the design, one works as it writes, one reviews, one picks a direction.'],
+  ['2', 'The animator', 'Three skills for motion that feels expensive, and a table of which skill makes which effect.'],
+  ['3', 'The library', 'Two collections of ready-made sections and effects you drop in instead of building from scratch.'],
+  ['4', 'My ideas', 'Seven places to find sites worth borrowing a feeling from, and seven sites the author keeps going back to.'],
+  ['5', 'My prompt', 'The starter prompt to paste into Claude Code, with what each part does and what to have ready.'],
+  ['6', 'My checks', 'Three things to test before you share a site, and every repo link in one table.'],
+];
+
+const groups = [
+  {
+    role: 'The designer',
+    job: 'So Claude has taste',
+    skills: [
+      ['Frontend Design', 'Anthropic', 'every website, as the base'],
+      ['Taste', 'Leonxlnx', 'a first draft that already looks designed'],
+      ['Impeccable', 'Paul Bakaus', 'fixing a site you have, and the last check on a new one'],
+      ['UI UX Pro Max', 'Next Level Builder', 'picking a direction'],
+    ],
+  },
+  {
+    role: 'The animator',
+    job: 'So things move like on expensive sites',
+    skills: [
+      ['GSAP skills', 'GSAP', 'scroll reveals, parallax and pinned sections'],
+      ['Emil Kowalski’s skills', 'Emil Kowalski', 'buttons, menus and small moments'],
+      ['Three.js skills', 'CloudAI-X', 'any 3D on the page'],
+    ],
+  },
+  {
+    role: 'The library',
+    job: 'Animations that are already built',
+    skills: [
+      ['ThreeUI', 'Meng To', 'a 3D hero or background'],
+      ['Meng To’s Skills', 'Meng To', 'one special effect'],
+    ],
+  },
+];
+
+const faqs = [
+  ['What do I get?', `An ${skillsGuide.pages}-page PDF. After payment you return here and download it straight away.`],
+  ['Are the skills themselves paid?', 'No. All nine skills are free and open source on GitHub. The guide puts the choice, the install order, the commands, real examples and a starting prompt in one place.'],
+  ['Does it only work with Claude Code?', 'The guide is written for Claude Code. Most of the skills also work in Codex and Cursor, and the guide notes how to install them there.'],
+  ['How current is it?', `Install lines and links were checked on ${skillsGuide.linksChecked}. Repos change, so each skill points you to its README if a command fails.`],
+  ['Who wrote it?', `${skillsGuide.author} of ${skillsGuide.authorOrg}, who has been building products for ten years.`],
+];
+
+const title = `${skillsGuide.name} · ${price} PDF guide | Rethinksoft`;
+const description = 'Nine free, open-source Claude skills that stop websites looking AI-made, with install commands, examples, idea sources and a starter prompt. One-time $5 PDF.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: skillsGuide.name,
+  description,
+  brand: { '@type': 'Organization', name: skillsGuide.authorOrg },
+  author: { '@type': 'Person', name: skillsGuide.author },
+  offers: { '@type': 'Offer', price: (skillsGuide.cents / 100).toFixed(2), priceCurrency: 'USD', availability: ordering ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', url: new URL(pagePath, Astro.site).href },
+};
+
+const lock = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>';
+const arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>';
+const download = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg>';
+---
+<BaseLayout {title} {description} {jsonLd} pageClass="guide-page"
+  crumbs={[{ label: 'Resources', href: '/resources' }, { label: 'Claude website skills guide' }]}>
+
+  <section class="guide-hero" id="buy">
+    <div class="guide-wrap guide-hero-grid">
+      <div class="guide-pitch">
+        <p class="guide-byline">PDF guide by <strong>{skillsGuide.author}</strong> · {skillsGuide.authorOrg}</p>
+        <h1>9 Claude skills for websites that don’t look&nbsp;AI&#8209;made</h1>
+        <p class="guide-lede">Ask Claude for a website with no help and you get the page everyone gets: a purple gradient, a centred headline and three identical cards. This guide is everything to give Claude first, so it designs with taste, moves like an expensive site and starts from sections that are already built.</p>
+
+        {paid ? (
+          <div class="guide-buy guide-buy-paid" role="status">
+            <p><strong>Payment received. Thank you.</strong> Your copy is ready.</p>
+            <a class="guide-button" href={`/api/skills-guide-download?session_id=${encodeURIComponent(sessionId)}`}>
+              <Fragment set:html={download} />Download the PDF
+            </a>
+            <p class="guide-fine">Keep this page bookmarked to download it again.</p>
+          </div>
+        ) : (
+          <form class="guide-buy" method="post" action="/api/skills-guide-checkout">
+            <div class="guide-price"><span class="guide-amount">{price}</span><span>one time<br />USD</span></div>
+            {ordering
+              ? <button class="guide-button" type="submit">Buy the guide<Fragment set:html={arrow} /></button>
+              : <button class="guide-button" type="button" disabled>On sale soon</button>}
+            <p class="guide-fine">{skillsGuide.pages}-page PDF · secure checkout with Stripe · download right after payment</p>
+            {notice && <p class="guide-notice" role="status">{notice}</p>}
+          </form>
+        )}
+      </div>
+
+      <div class="guide-cover" aria-hidden="true">
+        <div class="sheet sheet-3"></div>
+        <div class="sheet sheet-2"></div>
+        <div class="sheet sheet-1">
+          <span class="sheet-author">{skillsGuide.author} · {skillsGuide.authorOrg}</span>
+          <strong>9 Claude skills for websites that don’t look AI&#8209;made</strong>
+          <span class="sheet-rule"></span>
+          <ol class="sheet-toc">
+            {sheets.map(([n, name]) => <li><b>{n}</b>{name}</li>)}
+          </ol>
+          <span class="sheet-foot">Sheet 1 of {skillsGuide.pages}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section">
+    <div class="guide-wrap guide-split">
+      <div class="guide-head">
+        <h2>Eight sheets, one evening of setup.</h2>
+        <p>Each sheet builds one thing: nine skills installed, a list of places to look, a prompt to start with and a last check before you share.</p>
+      </div>
+      <ol class="guide-sheets">
+        {sheets.map(([n, name, copy]) => (
+          <li><span class="guide-num">{n}</span><div><h3>{name}</h3><p>{copy}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="guide-section guide-skills">
+    <div class="guide-wrap">
+      <div class="guide-head guide-head-wide">
+        <h2>The nine skills, and the job each one does.</h2>
+        <p>All free and open source. The guide gives you the exact install line for each, the order to add them in, and how you can tell each one is working.</p>
+      </div>
+      <div class="guide-groups">
+        {groups.map(group => (
+          <section class="guide-group">
+            <div class="guide-group-label"><h3>{group.role}</h3><p>{group.job}</p></div>
+            <ul>
+              {group.skills.map(([name, by, use]) => (
+                <li><span class="skill-name">{name}</span><span class="skill-by">by {by}</span><span class="skill-use">Use it for {use}</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section">
+    <div class="guide-wrap guide-split guide-split-reverse">
+      <div class="guide-head">
+        <h2>The prompt that starts every site.</h2>
+        <p>Paste it into Claude Code, fill in the brackets, and Claude shows you a design plan (fonts, colours, layout and the one moment that should feel special) before it writes any code. Then it builds, reviews its own work and sends you desktop and phone screenshots.</p>
+      </div>
+      <figure class="guide-prompt">
+        <figcaption><Fragment set:html={lock} />Starter prompt · in the PDF</figcaption>
+        <div class="prompt-lines" aria-label="Prompt text hidden until purchase">
+          <span style="--w:88%"></span><span style="--w:72%"></span><span style="--w:94%"></span>
+          <span class="gap" style="--w:58%"></span><span style="--w:40%"></span><span style="--w:46%"></span><span style="--w:52%"></span>
+          <span class="gap" style="--w:80%"></span><span style="--w:66%"></span><span style="--w:76%"></span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="guide-section guide-faq">
+    <div class="guide-wrap guide-split">
+      <div class="guide-head"><h2>Questions</h2></div>
+      <div>
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  {!paid && (
+    <section class="guide-final">
+      <div class="guide-wrap guide-final-inner">
+        <h2>Give Claude taste before it builds.</h2>
+        <form method="post" action="/api/skills-guide-checkout">
+          {ordering
+            ? <button class="guide-button guide-button-light" type="submit">Buy the guide · {price}<Fragment set:html={arrow} /></button>
+            : <button class="guide-button guide-button-light" type="button" disabled>On sale soon</button>}
+        </form>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .guide-wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+  /* Hero: pitch and price on the left, the guide's cover on the right */
+  .guide-hero { padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 104px); border-bottom: 1px solid #e8e1d7; background: radial-gradient(ellipse 70% 60% at 85% 10%, #dff3fc 0%, transparent 70%); }
+  .guide-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .guide-byline { margin: 0 0 18px; font-size: 15px; }
+  .guide-byline strong { color: #281f19; font-weight: 600; }
+  .guide-hero h1 { margin: 0; font-size: clamp(40px, 5.6vw, 72px) !important; line-height: 1.02; max-width: 13ch; }
+  .guide-lede { margin: 22px 0 0; max-width: 58ch; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; }
+
+  .guide-buy { margin-top: 32px; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 14px 22px; }
+  .guide-price { display: flex; align-items: center; gap: 10px; color: #281f19; font-size: 13px; line-height: 1.25; color: #615e58; }
+  .guide-amount { font: 400 56px/1 Inter, system-ui, sans-serif !important; letter-spacing: -.05em; color: #281f19; font-variant-numeric: tabular-nums; }
+  .guide-fine { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #6f6a62 !important; }
+  .guide-notice { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border: 1px solid #b9d3de; border-radius: 10px; background: #eaf3f6; color: #1d4357 !important; font-size: 14px; }
+  .guide-buy-paid { grid-template-columns: 1fr; padding: 20px; border: 1px solid #b9d3de; border-radius: 14px; background: #f3f9fb; max-width: 460px; }
+  .guide-buy-paid p { margin: 0; color: #281f19 !important; }
+
+  .guide-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 10px; background: #261c14; color: #fff !important; font: 600 16px Inter, system-ui, sans-serif; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 10px 24px -12px #261c1499; transition: background-color .2s ease, transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease; }
+  .guide-button :global(svg) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .guide-button:hover:not(:disabled) { background: #43352a; transform: translateY(-1px); box-shadow: 0 14px 28px -12px #261c14aa; }
+  .guide-button:hover:not(:disabled) :global(svg) { transform: translateX(3px); }
+  .guide-button:active:not(:disabled) { transform: translateY(0); }
+  .guide-button:disabled { background: #d9cfc2; color: #5b524a !important; box-shadow: none; cursor: not-allowed; }
+
+  /* The cover: a fanned stack of sheets drawn in CSS, not a scan of the paid pages */
+  .guide-cover { position: relative; aspect-ratio: 3 / 4; width: min(100%, 400px); justify-self: center; }
+  .sheet { position: absolute; inset: 0; border-radius: 6px; background: #fffdfa; border: 1px solid #e2d9cc; box-shadow: 0 1px 2px #281f190f, 0 24px 48px -24px #281f1940; transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .sheet-3 { transform: rotate(7deg) translate(18px, 6px); background: #f4eee6; }
+  .sheet-2 { transform: rotate(3.2deg) translate(8px, 2px); background: #f9f5ef; }
+  .sheet-1 { display: flex; flex-direction: column; gap: 14px; padding: 9% 9% 7%; transform: rotate(-1.5deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .guide-cover:not(.is-fanned) .sheet { transform: none; }
+  }
+  .sheet-author { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8a837a; }
+  .sheet-1 strong { font: 400 clamp(24px, 2.7vw, 32px)/1.05 Georgia, serif !important; letter-spacing: -.03em; color: #281f19; }
+  .sheet-rule { height: 4px; width: 62%; border-radius: 2px; background: linear-gradient(90deg, var(--rs-accent), #9baedc 55%, #d6ebf2); }
+  .sheet-toc { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 7px; }
+  .sheet-toc li { display: flex; gap: 10px; align-items: baseline; padding-bottom: 7px; border-bottom: 1px solid #efe8de; font-size: 13px; color: #4a433c; }
+  .sheet-toc b { width: 12px; color: var(--rs-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sheet-foot { margin-top: auto; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #a39b90; text-align: right; }
+
+  /* Sections */
+  .guide-section { padding-block: clamp(56px, 8vw, 112px); border-bottom: 1px solid #e8e1d7; }
+  .guide-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 46px) !important; }
+  .guide-head p { margin: 16px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.6; }
+  .guide-head-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .guide-head-wide p { margin: 0; }
+  .guide-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .guide-split > .guide-head { position: sticky; top: 96px; }
+  .guide-split-reverse { align-items: center; }
+  .guide-split-reverse > .guide-head { position: static; }
+
+  .guide-sheets { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e8e1d7; }
+  .guide-sheets li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid #e8e1d7; }
+  .guide-num { font: 300 30px/1 Inter, system-ui, sans-serif !important; color: var(--rs-accent); font-variant-numeric: tabular-nums; }
+  .guide-sheets h3 { margin: 2px 0 6px; font-size: 18px; }
+  .guide-sheets p { margin: 0; line-height: 1.55; }
+
+  .guide-skills { background: #f4eee6; }
+  .guide-groups { display: grid; gap: 0; border-top: 1px solid #ddd2c3; }
+  .guide-group { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 32px; padding: 28px 0; border-bottom: 1px solid #ddd2c3; }
+  .guide-group-label h3 { margin: 0; font: 400 26px/1.1 Inter, system-ui, sans-serif !important; letter-spacing: -.035em; }
+  .guide-group-label p { margin: 8px 0 0; }
+  .guide-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .guide-group li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto; column-gap: 20px; padding: 12px 16px; border-radius: 10px; background: #fffdfa; }
+  .skill-name { font-weight: 600; color: #281f19; }
+  .skill-by { grid-row: 2; font-size: 13px; color: #6f6a62; }
+  .skill-use { grid-column: 2; grid-row: 1 / 3; align-self: center; color: #4f4a44; font-size: 15px; line-height: 1.45; }
+
+  .guide-prompt { margin: 0; padding: 26px 28px 30px; border-radius: 16px; background: #1f1813; color: #efe7dc; box-shadow: 0 30px 60px -36px #1f1813; }
+  .guide-prompt figcaption { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; font-size: 13px; color: #cdbfae; }
+  .guide-prompt figcaption :global(svg) { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .prompt-lines { display: grid; gap: 11px; }
+  .prompt-lines span { display: block; height: 10px; width: var(--w); border-radius: 5px; background: linear-gradient(90deg, #4a3d32, #3a2f26); }
+  .prompt-lines .gap { margin-top: 12px; }
+
+  .guide-faq details { padding: 18px 0; }
+  .guide-faq details:first-child { border-top: 1px solid #e8e1d7; }
+  .guide-faq summary { font-weight: 600; font-size: 17px; }
+  .guide-faq details p { margin: 10px 0 0; max-width: 62ch; line-height: 1.6; }
+
+  .guide-final { padding-block: clamp(56px, 8vw, 104px); background: #1f1813; }
+  .guide-final-inner { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .guide-final h2 { margin: 0; color: #fbf6ef !important; font-size: clamp(30px, 4vw, 50px) !important; max-width: 16ch; }
+  .guide-button-light { background: #fbf6ef; color: #261c14 !important; }
+  .guide-button-light:hover:not(:disabled) { background: #fff; }
+
+  :global(.guide-page main ::selection) { background: #cfe5ee; color: #1d4357; }
+
+  @media (max-width: 900px) {
+    .guide-hero-grid, .guide-split, .guide-head-wide, .guide-group { grid-template-columns: 1fr; }
+    .guide-split > .guide-head { position: static; }
+    .guide-cover { width: min(72%, 320px); margin-top: 8px; }
+    .guide-group { gap: 16px; }
+  }
+  @media (max-width: 560px) {
+    .guide-buy { grid-template-columns: 1fr; }
+    .guide-button { width: 100%; }
+    .guide-cover { aspect-ratio: 4 / 3; }
+    .sheet-toc { display: none; }
+    .guide-group li { grid-template-columns: 1fr; }
+    .skill-use { grid-column: 1; grid-row: 3; margin-top: 6px; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var cover = document.querySelector('.guide-cover');
+    if (!cover) return;
+    requestAnimationFrame(function () { setTimeout(function () { cover.classList.add('is-fanned'); }, 120); });
+  })();
+</script>

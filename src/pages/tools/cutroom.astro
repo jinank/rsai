@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { cutroom, cutroomKey, cutroomPath } from '../../lib/cutroom';
+import { stripeSessionId } from '../../lib/skills-guide';
+
+const ordering = Boolean(cutroomKey());
+const order = Astro.url.searchParams.get('order');
+const sessionId = stripeSessionId(Astro.url.searchParams.get('session_id'));
+const paid = order === 'paid' && sessionId;
+const notices = new Map([
+  ['cancelled', 'Checkout cancelled. Nothing was charged.'],
+  ['error', 'Checkout is temporarily unavailable. Please try again in a few minutes.'],
+  ['unavailable', 'Cutroom isn’t on sale just yet. Please check back soon.'],
+  ['unpaid', 'We couldn’t confirm that payment. If you were charged, reply to your Stripe receipt and we’ll send the skill.'],
+]);
+const notice = order && notices.get(order);
+const price = `$${(cutroom.cents / 100).toFixed(0)}`;
+
+const looks = [
+  { name: 'Talking head', use: 'One person speaking to camera.', recipe: 'Pauses cut, punch-ins on the key lines, bold captions, progress bar.', tone: 'clean', cap: 'pop' },
+  { name: 'Explainer', use: 'Screen recordings, slides, demos.', recipe: 'Whole frame kept over a soft blur, boxed captions, a hook title.', tone: 'explain', cap: 'box' },
+  { name: 'Hype', use: 'Launches, sports, big news.', recipe: 'Tight cuts, a punch-in every few seconds, two-word captions, music up.', tone: 'vivid', cap: 'pop' },
+  { name: 'Sunday film', use: 'Lifestyle, travel, food.', recipe: 'Warm faded colour with grain, soft serif captions, quiet music.', tone: 'warm', cap: 'soft' },
+  { name: 'Night drive', use: 'Moody talks and city footage.', recipe: 'Cool shadows, deep contrast, heavy captions, a low music bed.', tone: 'night', cap: 'mono' },
+  { name: 'Newsroom', use: 'Hot takes and commentary.', recipe: 'Black and white, a punch-in on every claim, red highlight, red bar.', tone: 'mono', cap: 'mono' },
+];
+
+const steps = [
+  ['Vertical', 'Turns any clip into 1080 × 1920, cropped on the speaker or fitted over a blur.'],
+  ['Cut pauses', 'Finds the gaps between lines and removes them, with a little air left in.'],
+  ['Transcript', 'Word-by-word timings, made on your computer. You fix a misheard word before it is burned in.'],
+  ['Captions', 'Four caption styles, with the spoken word lit up as it is said.'],
+  ['Hook title', 'One line over the first seconds. Claude writes three options from what you said.'],
+  ['Punch-ins', 'Quick zooms on the punchline, the number, the claim.'],
+  ['Colour', 'Five looks: clean, warm film, night drive, mono and vivid.'],
+  ['Progress bar', 'A thin line that fills as it plays, so people stay to the end.'],
+  ['Music', 'Your track under the voice, dipping when someone talks.'],
+  ['Export', 'Upload-ready: 30 fps, H.264, loudness set for Reels, Shorts and TikTok.'],
+];
+
+const faqs = [
+  ['What do I get?', 'A zip with the Cutroom skill: instructions Claude follows, one editing script, and a two-minute install guide. You download it right after payment.'],
+  ['Which apps does it work in?', 'Claude Code, Claude Desktop and Codex, on Mac and Windows. Anything that can run a command on your computer and load a skill.'],
+  ['Do my videos get uploaded?', 'No. Every step runs on your computer with ffmpeg, a free video tool. Transcripts are made locally too.'],
+  ['What do I need installed?', 'ffmpeg and Python. The install guide gives the one line for each. Captions also need a free speech-to-text package, which Claude can install for you.'],
+  ['Can I change a step I don’t like?', 'Yes. Every stage is saved as its own numbered file, so Claude redoes only the step you want changed.'],
+  ['Is it a subscription?', `No. ${price} once, and you keep it. Edit as many videos as you like.`],
+];
+
+const title = `${cutroom.name} · ${cutroom.tagline} · ${price} | Rethinksoft`;
+const description = `A Claude skill that turns raw clips into finished vertical shorts on your computer: pauses cut, captions, punch-ins, colour, music and export. Six looks. One-time ${price}.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${cutroom.name} Claude skill`,
+  description,
+  brand: { '@type': 'Organization', name: 'Rethinksoft' },
+  offers: { '@type': 'Offer', price: (cutroom.cents / 100).toFixed(2), priceCurrency: 'USD', availability: ordering ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', url: new URL(cutroomPath, Astro.site).href },
+};
+
+const arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>';
+const download = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/></svg>';
+---
+<BaseLayout {title} {description} {jsonLd} pageClass="cut-page"
+  crumbs={[{ label: 'Tools', href: '/tools' }, { label: 'Cutroom' }]}>
+
+  <section class="cut-hero" id="buy">
+    <div class="cut-wrap cut-hero-grid">
+      <div class="cut-pitch">
+        <p class="cut-byline">A Claude skill by <strong>Rethinksoft</strong></p>
+        <h1>Raw clip in. Finished short&nbsp;out.</h1>
+        <p class="cut-lede">Claude can’t edit video on its own. Cutroom gives it the steps an editor would take: make it vertical, cut the pauses, caption every word, zoom on the good lines, grade the colour, lay music under it and export for Reels, Shorts and TikTok. All on your computer.</p>
+
+        {paid ? (
+          <div class="cut-buy cut-buy-paid" role="status">
+            <p><strong>Payment received. Thank you.</strong> Your copy of Cutroom is ready.</p>
+            <a class="cut-button" href={`/api/cutroom-download?session_id=${encodeURIComponent(sessionId)}`}>
+              <Fragment set:html={download} />Download the skill
+            </a>
+            <p class="cut-fine">Keep this page bookmarked to download it again.</p>
+          </div>
+        ) : (
+          <form class="cut-buy" method="post" action="/api/cutroom-checkout">
+            <div class="cut-price"><span class="cut-amount">{price}</span><span>one time<br />USD</span></div>
+            {ordering
+              ? <button class="cut-button" type="submit">Get Cutroom<Fragment set:html={arrow} /></button>
+              : <button class="cut-button" type="button" disabled>On sale soon</button>}
+            <p class="cut-fine">Claude Code, Claude Desktop or Codex · Mac and Windows · secure checkout with Stripe</p>
+            {notice && <p class="cut-notice" role="status">{notice}</p>}
+          </form>
+        )}
+      </div>
+
+      <div class="cut-demo" aria-hidden="true">
+        <div class="raw">
+          <div class="raw-frame"><span class="raw-person"></span></div>
+          <span class="raw-label">interview.mov · 2:14 · unedited</span>
+        </div>
+        <div class="phone">
+          <div class="phone-screen tone-clean">
+            <span class="phone-person"></span>
+            <span class="phone-hook">I quit my job for this</span>
+            <span class="phone-cap">THREE <b>MONTHS</b> LATER</span>
+            <span class="phone-bar"></span>
+          </div>
+          <span class="phone-label">0:38 · captions, cuts, colour</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cut-section cut-looks">
+    <div class="cut-wrap">
+      <div class="cut-head cut-head-wide">
+        <h2>Six looks. Name one and Claude does the rest.</h2>
+        <p>Each look is a full recipe: which cuts, which captions, which colour, how loud the music. Don’t name one and Claude picks the look that fits your footage and tells you why.</p>
+      </div>
+      <ul class="look-grid">
+        {looks.map((look) => (
+          <li class="look">
+            <div class:list={['look-swatch', `tone-${look.tone}`]} aria-hidden="true">
+              <span class="phone-person"></span>
+              <span class:list={['look-cap', `cap-${look.cap}`]}>{look.cap === 'soft' || look.cap === 'box' ? <>so here’s <b>why</b></> : <>HERE’S <b>WHY</b></>}</span>
+            </div>
+            <div class="look-copy">
+              <h3>{look.name}</h3>
+              <p class="look-use">{look.use}</p>
+              <p>{look.recipe}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="cut-section">
+    <div class="cut-wrap cut-split">
+      <div class="cut-head">
+        <h2>Ten steps an editor would take.</h2>
+        <p>Claude runs them in order and saves each stage as its own file. Don’t like the captions? It redoes the captions and nothing else. When it’s done, it checks frames of the result before telling you where the file is.</p>
+      </div>
+      <ol class="cut-steps">
+        {steps.map(([name, copy], i) => (
+          <li><span class="cut-num">{String(i + 1).padStart(2, '0')}</span><div><h3>{name}</h3><p>{copy}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="cut-section cut-ask">
+    <div class="cut-wrap cut-split cut-split-reverse">
+      <div class="cut-head">
+        <h2>Ask like you’d ask an editor.</h2>
+        <p>Open Claude in the folder with your clip and say what you want in plain words. No timeline, no export settings, no plugins to learn.</p>
+      </div>
+      <figure class="cut-chat">
+        <p class="chat-you">Make interview.mov a talking head short. Hook: “I quit my job for this”.</p>
+        <p class="chat-claude">Done. 2:14 down to 0:38 after cutting pauses. Punch-ins at the salary line and the launch date, pop captions, progress bar. Saved as <code>interview-cutroom/final.mp4</code>.</p>
+        <p class="chat-you">Captions a bit smaller, and try the Night drive colour.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="cut-section cut-faq">
+    <div class="cut-wrap cut-split">
+      <div class="cut-head"><h2>Questions</h2></div>
+      <div>
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  {!paid && (
+    <section class="cut-final">
+      <div class="cut-wrap cut-final-inner">
+        <h2>Your next short is sitting in your camera roll.</h2>
+        <form method="post" action="/api/cutroom-checkout">
+          {ordering
+            ? <button class="cut-button cut-button-light" type="submit">Get Cutroom · {price}<Fragment set:html={arrow} /></button>
+            : <button class="cut-button cut-button-light" type="button" disabled>On sale soon</button>}
+        </form>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .cut-wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+  .cut-hero { padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 104px); border-bottom: 1px solid #e8e1d7; }
+  .cut-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .cut-byline { margin: 0 0 18px; font-size: 15px; }
+  .cut-byline strong { color: #281f19; font-weight: 600; }
+  .cut-hero h1 { margin: 0; font-size: clamp(40px, 5.6vw, 72px) !important; line-height: 1.02; max-width: 12ch; text-wrap: balance; }
+  .cut-lede { margin: 22px 0 0; max-width: 56ch; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; }
+
+  .cut-buy { margin-top: 32px; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 14px 22px; }
+  .cut-price { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.25; color: #615e58; }
+  .cut-amount { font: 400 56px/1 Inter, system-ui, sans-serif !important; letter-spacing: -.05em; color: #281f19; font-variant-numeric: tabular-nums; }
+  .cut-fine { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #6f6a62 !important; }
+  .cut-notice { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border: 1px solid #b9d3de; border-radius: 10px; background: #eaf3f6; color: #1d4357 !important; font-size: 14px; }
+  .cut-buy-paid { grid-template-columns: 1fr; padding: 20px; border: 1px solid #b9d3de; border-radius: 14px; background: #f3f9fb; max-width: 460px; }
+  .cut-buy-paid p { margin: 0; color: #281f19 !important; }
+
+  .cut-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 10px; background: #261c14; color: #fff !important; font: 600 16px Inter, system-ui, sans-serif; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 10px 24px -12px #261c1499; transition: background-color .2s ease, transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease; }
+  .cut-button :global(svg) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .cut-button:hover:not(:disabled) { background: #43352a; transform: translateY(-1px); }
+  .cut-button:hover:not(:disabled) :global(svg) { transform: translateX(3px); }
+  .cut-button:focus-visible { outline: 3px solid #3659ab; outline-offset: 3px; }
+  .cut-button:disabled { background: #d9cfc2; color: #5b524a !important; box-shadow: none; cursor: not-allowed; }
+
+  /* Hero demo: a raw landscape frame becoming a finished vertical short, drawn in CSS */
+  .cut-demo { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0; min-height: 440px; }
+  .raw { align-self: start; margin-top: 40px; transform: rotate(-3deg); }
+  .raw-frame { position: relative; aspect-ratio: 16 / 9; width: min(300px, 100%); border-radius: 8px; background: linear-gradient(160deg, #b8b0a3, #8f877b); border: 6px solid #fffdfa; box-shadow: 0 20px 40px -24px #281f1966; overflow: hidden; filter: saturate(.6); }
+  .raw-person { position: absolute; left: 50%; bottom: 0; width: 26%; height: 70%; transform: translateX(-50%); border-radius: 50% 50% 8px 8px / 40% 40% 8px 8px; background: #6c6357; }
+  .raw-person::before { content: ''; position: absolute; left: 50%; top: -34%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #6c6357; }
+  .raw-label, .phone-label { display: block; margin-top: 10px; font-size: 13px; color: #6f6a62; }
+
+  .phone { position: relative; z-index: 1; margin-left: -48px; }
+  .phone-screen { position: relative; aspect-ratio: 9 / 16; width: clamp(200px, 22vw, 250px); border-radius: 26px; border: 8px solid #1d1611; overflow: hidden; box-shadow: 0 40px 70px -36px #1d1611cc; }
+  .phone-person { position: absolute; left: 50%; bottom: 0; width: 64%; height: 52%; transform: translateX(-50%); border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: rgba(20, 14, 10, .55); }
+  .phone-person::before { content: ''; position: absolute; left: 50%; top: -42%; width: 58%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: inherit; }
+  .phone-hook { position: absolute; top: 12%; left: 10%; right: 10%; padding: 8px 10px; background: #fff; color: #111; font: 800 15px/1.15 Inter, system-ui, sans-serif; text-align: center; border-radius: 4px; }
+  .phone-cap { position: absolute; bottom: 26%; left: 0; right: 0; text-align: center; color: #fff; font: 900 17px/1 Inter, system-ui, sans-serif; letter-spacing: .01em; text-shadow: 0 0 3px #000, 0 2px 0 #000, 0 -1px 0 #000, 2px 0 0 #000, -2px 0 0 #000; }
+  .phone-cap b { color: #ffd400; font-weight: inherit; }
+  .phone-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 62%; background: #ffd400; }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone-bar { animation: cut-fill 6s linear infinite; }
+    .phone-cap b { animation: cut-word 1.2s steps(1) infinite; }
+  }
+  @keyframes cut-fill { from { width: 0; } to { width: 100%; } }
+  @keyframes cut-word { 50% { color: #fff; } }
+
+  /* Colour tones shared by the phone and the look swatches */
+  .tone-clean { background: linear-gradient(170deg, #f2c9a4 0%, #d98b63 55%, #8e4f3a 100%); }
+  .tone-explain { background: linear-gradient(170deg, #4d5e78, #2b3446); }
+  .tone-explain::before { content: ''; position: absolute; left: 6%; right: 6%; top: 30%; aspect-ratio: 16 / 10; border-radius: 4px; background: linear-gradient(135deg, #eef3fb, #c8d4ea); box-shadow: 0 10px 24px -10px #0008; }
+  .tone-explain .phone-person { display: none; }
+  .tone-vivid { background: linear-gradient(170deg, #ff8a3d, #e5266b 55%, #5b1fb3); }
+  .tone-warm { background: linear-gradient(170deg, #f3dcb6, #c99a63 60%, #7d5a3a); filter: sepia(.15); }
+  .tone-night { background: linear-gradient(170deg, #1e3a5f, #0e1a2e 60%, #05070c); }
+  .tone-night .phone-person { background: rgba(0, 0, 0, .6); }
+  .tone-mono { background: linear-gradient(170deg, #d8d8d8, #7a7a7a 55%, #202020); }
+
+  /* Sections */
+  .cut-section { padding-block: clamp(56px, 8vw, 112px); border-bottom: 1px solid #e8e1d7; }
+  .cut-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 46px) !important; text-wrap: balance; }
+  .cut-head p { margin: 16px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.6; }
+  .cut-head-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .cut-head-wide p { margin: 0; }
+  .cut-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .cut-split > .cut-head { position: sticky; top: 96px; }
+  .cut-split-reverse { align-items: center; }
+  .cut-split-reverse > .cut-head { position: static; }
+
+  .cut-looks { background: #f3e8cf; }
+  .look-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .look { display: grid; grid-template-columns: 96px 1fr; gap: 18px; padding: 16px; border-radius: 14px; background: #fffdfa; }
+  .look-swatch { position: relative; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; }
+  .look-swatch .phone-person { width: 70%; height: 46%; }
+  .look-cap { position: absolute; bottom: 22%; left: 0; right: 0; text-align: center; font: 900 9px/1.1 Inter, system-ui, sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 1px 0 #000; }
+  .look-cap b { font-weight: inherit; }
+  .cap-pop b { color: #ffd400; }
+  .cap-mono b { color: #ff3b30; }
+  .cap-soft { font: italic 400 10px/1.1 Georgia, serif; color: #fff6e5; }
+  .cap-soft b { color: #ffc27a; font-weight: 400; }
+  .cap-box { left: 12%; right: 12%; padding: 3px 0; border-radius: 3px; background: rgba(0, 0, 0, .6); font-weight: 600; text-shadow: none; }
+  .look-copy h3 { margin: 2px 0 4px; font: 400 22px/1.1 Inter, system-ui, sans-serif !important; letter-spacing: -.03em; }
+  .look-copy p { margin: 0; font-size: 14px; line-height: 1.5; color: #4f4a44; }
+  .look-copy .look-use { margin-bottom: 8px; color: #3659ab; }
+
+  .cut-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e8e1d7; }
+  .cut-steps li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid #e8e1d7; }
+  .cut-num { font: 300 24px/1.1 Inter, system-ui, sans-serif !important; color: #3659ab; font-variant-numeric: tabular-nums; }
+  .cut-steps h3 { margin: 2px 0 6px; font-size: 18px; }
+  .cut-steps p { margin: 0; line-height: 1.55; }
+
+  .cut-chat { margin: 0; display: grid; gap: 12px; padding: 26px; border-radius: 16px; background: #1f1813; box-shadow: 0 30px 60px -36px #1f1813; }
+  .cut-chat p { margin: 0; max-width: 88%; padding: 12px 16px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+  .chat-you { justify-self: end; background: #3659ab; color: #fff !important; border-bottom-right-radius: 4px; }
+  .chat-claude { background: #fbf6ef; color: #281f19 !important; border-bottom-left-radius: 4px; }
+  .chat-claude code { font-size: 13px; padding: 1px 5px; border-radius: 4px; background: #efe5d4; }
+
+  .cut-faq details { padding: 18px 0; border-bottom: 1px solid #e8e1d7; }
+  .cut-faq details:first-child { border-top: 1px solid #e8e1d7; }
+  .cut-faq summary { font-weight: 600; font-size: 17px; cursor: pointer; }
+  .cut-faq details p { margin: 10px 0 0; max-width: 62ch; line-height: 1.6; }
+
+  .cut-final { padding-block: clamp(56px, 8vw, 104px); background: #1f1813; }
+  .cut-final-inner { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .cut-final h2 { margin: 0; color: #fbf6ef !important; font-size: clamp(30px, 4vw, 50px) !important; max-width: 18ch; }
+  .cut-button-light { background: #fbf6ef; color: #261c14 !important; }
+  .cut-button-light:hover:not(:disabled) { background: #fff; }
+
+  @media (max-width: 960px) {
+    .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .cut-hero-grid, .cut-split, .cut-head-wide { grid-template-columns: 1fr; }
+    .cut-split > .cut-head { position: static; }
+    .cut-demo { min-height: 0; max-width: 480px; }
+  }
+  @media (max-width: 600px) {
+    .look-grid { grid-template-columns: 1fr; }
+    .cut-buy { grid-template-columns: 1fr; }
+    .cut-button { width: 100%; }
+    .raw-frame { width: 200px; }
+    .phone { margin-left: -64px; }
+    .phone-screen { width: 180px; }
+    .phone-hook { font-size: 12px; padding: 6px 8px; }
+    .phone-cap { font-size: 14px; }
+    .cut-chat p { max-width: 100%; }
+  }
+</style>

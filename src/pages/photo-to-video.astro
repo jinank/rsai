@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { christmasOrdersClosed, photoVideoKey, photoVideoPackages } from '../lib/photo-video';
+
+const ordering = Boolean(photoVideoKey());
+const closedMessage = christmasOrdersClosed() ? 'Christmas orders have closed.' : 'Christmas orders are coming soon.';
+const order = Astro.url.searchParams.get('order');
+const notices = new Map([
+  ['closed', closedMessage],
+  ['cancelled', 'Checkout cancelled. You can choose a package below.'],
+  ['error', 'Checkout is temporarily unavailable. Please try again later.'],
+  ['returned', 'You’re back from Stripe. Rethinksoft will use your checkout email to arrange the handoff after payment is confirmed.'],
+]);
+const steps = [
+  ['Share your photos', 'Choose 3–10 photos you have permission to use and tell us who’s in them.'],
+  ['Preview your poster', 'The planned free poster preview lets you see your family as the stars before choosing a film.'],
+  ['Receive your film', 'Get a personalized MP4 you can play on TV or send to family.'],
+];
+---
+<BaseLayout title="Christmas Family Films | Rethinksoft" description="Turn family photos into a personalized Christmas film with Rethinksoft.">
+  <div class="film-page">
+    <p class="film-deadline">{christmasOrdersClosed() ? closedMessage : 'Christmas order cutoff · December 21, 2026 at 11:59 p.m. ET'}</p>
+    <section class="film-hero film-panel">
+      <div>
+        <p class="label">Rethinksoft Photo to Video</p>
+        <h1>Your family, starring in their own Christmas movie.</h1>
+        <p>Turn a few favorite photos into a personalized film to share on Christmas Eve.</p>
+        <div class="film-actions"><a class="film-button" href="#pricing">Explore packages</a>
+        <a class="how-link" href="#how-it-works">How it works</a></div>
+      </div>
+      <div class="film-poster" aria-hidden="true">
+        <span>A RETHINKSOFT FAMILY FILM</span>
+        <strong>Christmas<br />with your family.</strong>
+        <span>2026 HOLIDAY EDITION</span>
+      </div>
+    </section>
+    <section class="film-panel" id="how-it-works">
+      <h2>From camera roll to credits</h2>
+      <ol class="film-grid film-strip">
+        {steps.map(([title, copy], index) => <li><span>Scene {index + 1}</span><h3>{title}</h3><p>{copy}</p></li>)}
+      </ol>
+    </section>
+    <section class="film-panel" id="pricing">
+      <h2>Choose your Christmas film</h2>
+      <p>One payment per video. Prices in USD.</p>
+      {order && notices.has(order) && <p role="status">{notices.get(order)}</p>}
+      {!ordering && order !== 'closed' && <p>{closedMessage}</p>}
+      <form class="film-grid packages" method="post" action="/api/photo-video-checkout">
+        {photoVideoPackages.map(pack => <article>
+          <h3>{pack.label}</h3>
+          <strong>${(pack.cents / 100).toFixed(2)}</strong>
+          <p>{pack.length} · {pack.delivery}</p>
+          <p>{pack.includes}</p>
+          {ordering && <button class="film-button" name="package" value={pack.id}>Continue to Stripe →</button>}
+        </article>)}
+      </form>
+    </section>
+    <section class="film-panel">
+      <h2>A gift Grandma can watch again.</h2>
+      <p>Bring everyone together for a film on Christmas Eve, or send the MP4 to family who can’t be there.</p>
+      <details><summary>Which photos should I choose?</summary><p>Pick 3–10 clear photos. Use photos only with permission from everyone pictured, or their parent or guardian where applicable.</p></details>
+      <details><summary>What if a face looks off?</summary><p>The planned guarantee includes one free re-render for a likeness issue and a refund if the second attempt still misses.</p></details>
+    </section>
+  </div>
+</BaseLayout>
+<style>
+  .film-deadline { color:#ffeed3; text-align:center; margin:0; }
+  details { padding:12px 0; border-top:1px solid #e6cbce; }
+  .film-page { background:#351d2d; color:#2d2027; padding:clamp(20px,5vw,64px) 5%; display:grid; gap:20px; }
+  .film-panel { width:min(100%,1100px); margin-inline:auto; border-radius:22px; background:#fff9f1; padding:clamp(22px,5vw,54px); }
+  .film-hero { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; }
+  .film-hero h1 { font-size:clamp(36px,6vw,72px); margin:10px 0; }
+  h2 { margin-top:0; font-size:clamp(25px,4vw,43px); }
+  .label { color:#8a3859; font-weight:650; }
+  .film-poster { aspect-ratio:4/3; padding:8%; display:flex; flex-direction:column; justify-content:space-between; color:#ffeed3; border-radius:16px; background:radial-gradient(ellipse at 70% 20%,#aa5368,transparent 60%),linear-gradient(130deg,#532241,#291831); }
+  .film-poster strong { font:400 clamp(28px,5vw,56px)/.98 Georgia,serif; }
+  .film-poster span { font-size:11px; letter-spacing:.16em; }
+  .film-button { display:inline-block; background:#833050; color:white; border:0; padding:11px 15px; border-radius:8px; cursor:pointer; font:inherit; }
+  .film-button:hover { background:#62243d; color:white; }
+  .how-link { display:inline-block; margin:8px; text-decoration:underline; }
+  .film-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:0; }
+  .film-strip { background:#321f30; color:#fff4e3; border-block:6px dashed #eacdad; border-radius:8px; padding:18px; list-style-position:inside; }
+  .film-strip li { padding:10px; }
+  .packages article { display:grid; gap:10px; padding:18px; border:1px solid #e6cbce; border-radius:12px; }
+  h3 { margin:0; }
+  .packages strong { font-size:26px; }
+  @media(max-width:680px) { .film-hero,.film-grid { grid-template-columns:1fr; } }
+</style>
+<style>
+  /* Its own world: a warm cinema night, protected from the shared inner layer. */
+  :global(.inner-theme > main) .film-page { background: radial-gradient(ellipse at 50% -10%, #5a2a45, transparent 60%), #2a1624; color: #2d2027; padding: clamp(24px, 5vw, 64px) 20px clamp(64px, 8vw, 110px); gap: 16px; }
+  :global(.inner-theme > main) .film-deadline { color: #f3d9b6 !important; font-size: 14px; letter-spacing: .02em; }
+  :global(.inner-theme > main) .film-panel { background: #fff9f1; border: 0; border-radius: 24px; box-shadow: 0 30px 60px -40px #000; }
+  :global(.inner-theme > main) .film-panel :is(h1, h2) { color: #2b1a24; }
+  :global(.inner-theme > main) .film-panel p { color: #5d4a52; }
+  :global(.inner-theme > main) .film-hero h1 { font-size: clamp(40px, 5.4vw, 68px) !important; margin: 12px 0 18px; max-width: 12ch; }
+  :global(.inner-theme > main) .film-hero h1 + p { font-size: 18px; line-height: 1.55; max-width: 40ch; }
+  :global(.inner-theme > main) .film-panel .label { color: #8a3859 !important; font-size: 14px; font-weight: 600; }
+  .film-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 26px; }
+  :global(.inner-theme > main) .film-button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 10px; background: #833050; font-weight: 500; }
+  :global(.inner-theme > main) .how-link { margin: 0; color: #2b1a24; text-underline-offset: 4px; }
+  :global(.inner-theme > main) .film-poster { box-shadow: 0 30px 50px -28px #2a1624; }
+  :global(.inner-theme > main) .film-poster span { color: #f3d9b6; font-size: 12px; }
+  :global(.inner-theme > main) .film-poster strong { color: #fff4e3; font-weight: 400; letter-spacing: -.04em; }
+  :global(.inner-theme > main) .film-panel h2 { font-size: clamp(30px, 3.6vw, 44px); margin-bottom: 18px; }
+  :global(.inner-theme > main) .film-strip { list-style: none; margin: 0; padding: 22px; gap: 0; border-block: 8px dashed #e9cfae; border-radius: 6px; background: #2a1624; }
+  :global(.inner-theme > main) .film-strip li { padding: 12px 18px; border-left: 1px solid #ffffff1f; }
+  :global(.inner-theme > main) .film-strip li:first-child { border-left: 0; }
+  :global(.inner-theme > main) .film-strip span { color: #e9b8c8; font-size: 13px; }
+  :global(.inner-theme > main) .film-strip h3 { margin: 8px 0 6px; color: #fff4e3; font-size: 20px; font-weight: 500; }
+  :global(.inner-theme > main) .film-strip p { margin: 0; color: #d8c3b8; font-size: 15px; line-height: 1.55; }
+  :global(.inner-theme > main) .packages article { background: #fff; border-color: #ecd6d4; border-radius: 16px; padding: 24px; }
+  :global(.inner-theme > main) .packages article:nth-child(2) { border-color: #833050; box-shadow: 0 0 0 1px #833050; }
+  :global(.inner-theme > main) .packages h3 { color: #2b1a24; font-size: 18px; }
+  :global(.inner-theme > main) .packages strong { color: #2b1a24; font-size: 34px; font-weight: 400; letter-spacing: -.04em; }
+  :global(.inner-theme > main) .film-page details { border-top-color: #ecd6d4; }
+  :global(.inner-theme > main) .film-page details:last-child { border-bottom: 1px solid #ecd6d4; }
+  :global(.inner-theme > main) .film-page summary { font-weight: 500; }
+  @media (max-width: 680px) {
+    :global(.inner-theme > main) .film-strip li { border-left: 0; border-top: 1px solid #ffffff1f; }
+    :global(.inner-theme > main) .film-strip li:first-child { border-top: 0; }
+  }
+</style>
