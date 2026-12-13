@@ -36,7 +36,7 @@ export const categoryEmoji: Record<string, string> = {
 };
 
 export const verdictCopy = {
-  yes: { short: 'STARTER', label: 'Approachable starter build', kicker: 'BUILD NOW' },
-  kinda: { short: 'ADVANCED', label: 'Advanced product build', kicker: 'BUILD DEEP' },
-  no: { short: 'EXPERT', label: 'Expert level system', kicker: 'BUILD A NICHE' },
+  yes: { short: 'Starter', label: 'Approachable starter build', kicker: 'Build now' },
+  kinda: { short: 'Advanced', label: 'Advanced product build', kicker: 'Build deep' },
+  no: { short: 'Expert', label: 'Expert level system', kicker: 'Build a niche' },
 } as const;

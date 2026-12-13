@@ -11,14 +11,28 @@ const { item, compact = false } = Astro.props;
 <article class:list={['free-tool-card', compact && 'compact']} data-tool-card data-name={`${item.name} ${item.description} ${item.provider}`.toLowerCase()} data-category={item.category.toLowerCase()}>
   <div class="free-tool-top">
     <span class="free-tool-icon" aria-hidden="true">{item.icon}</span>
-    <span class:list={['free-tool-status', item.status]}>{item.status === 'available' ? 'AVAILABLE NOW' : 'COMING SOON'}</span>
+    <span class:list={['free-tool-status', item.status]}>{item.status === 'available' ? 'Available now' : 'Coming soon'}</span>
   </div>
   <p class="free-tool-category">{item.category} · {item.provider}</p>
   <h3>{item.name}</h3>
   <p>{item.description}</p>
   <div class="free-tool-bottom">
     <span>{item.freeNote}</span>
-    {item.url ? <a href={item.url} target="_blank" rel="noopener">OPEN FREE TOOL ↗</a> : <a href="/#waitlist">GET LAUNCH UPDATE ↗</a>}
+    {item.url ? <a href={item.url} target="_blank" rel="noopener">Open free tool ↗</a> : <a href="/start">Tell us you need it →</a>}
   </div>
 </article>
 
+<style>
+  :global(.inner-theme) .free-tool-card { min-height: 300px; padding: 24px; }
+  :global(.inner-theme) .free-tool-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--rs-accent-soft); color: var(--rs-accent); font-size: 12px !important; font-weight: 600; letter-spacing: 0; }
+  :global(.inner-theme) .free-tool-status { padding: 5px 10px; font-size: 12px !important; font-weight: 500; letter-spacing: 0; }
+  :global(.inner-theme) .free-tool-status.available { background: #e6f4e4; color: #2c5f2c; }
+  :global(.inner-theme) .free-tool-status.coming { background: #f6edd8; color: #6e5214; }
+  :global(.inner-theme) .free-tool-category { margin: 26px 0 8px !important; color: var(--rs-faint) !important; font-weight: 400 !important; }
+  :global(.inner-theme) .free-tool-card h3 { margin: 0; font-size: 24px; font-weight: 400; letter-spacing: -.035em; line-height: 1.1; }
+  :global(.inner-theme) .free-tool-card > p:not(.free-tool-category) { margin: 12px 0 22px; font-size: 15px; line-height: 1.55; }
+  :global(.inner-theme) .free-tool-bottom { gap: 10px; border-top-color: var(--rs-border); }
+  :global(.inner-theme) .free-tool-bottom span { font-size: 13px; color: var(--rs-faint); }
+  :global(.inner-theme) .free-tool-bottom a { font-size: 15px; font-weight: 500; color: var(--rs-ink); }
+  :global(.inner-theme) .free-tool-bottom a:hover { color: var(--rs-accent); }
+</style>

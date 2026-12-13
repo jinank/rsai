@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductMark from '../components/ProductMark.astro';
-import { categoryEmoji, getApps, verdictCopy } from '../lib/apps';
+import { getApps, verdictCopy } from '../lib/apps';
 import { getVoteCounts } from '../lib/db';
 
 const apps = getApps();
@@ -22,7 +22,6 @@ const jsonLd = [
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd}>
   <section class="directory-hero">
     <div class="container">
-      <p class="eyebrow">Product launch directory</p>
       <h1>Find software<br />worth <em>building.</em></h1>
       <p>Search every product blueprint, compare market signals, and filter by category or build scope.</p>
       <div class="search-shell directory-search">
@@ -35,7 +34,7 @@ const jsonLd = [
 
   <section class="directory-main container">
     <div class="directory-toolbar">
-      <div><p class="eyebrow">Browse the library</p><h2>All product blueprints</h2></div>
+      <div><h2>All product blueprints</h2></div>
       <label class="sort-control" for="directory-sort"><span>Sort by</span><select id="directory-sort">
         <option value="popular">Most built</option>
         <option value="name">Name A to Z</option>
@@ -47,31 +46,31 @@ const jsonLd = [
 
     <div class="directory-filters" aria-label="Directory filters">
       <div class="filter-group"><span>Category</span><div class="chips">
-        <button class="chip active" type="button" data-category="all">ALL</button>
-        {categories.map((category) => <button class="chip" type="button" data-category={category.toLowerCase()}>{categoryEmoji[category] || '◈'} {category.toUpperCase()}</button>)}
+        <button class="chip active" type="button" data-category="all">All</button>
+        {categories.map((category) => <button class="chip" type="button" data-category={category.toLowerCase()}>{category}</button>)}
       </div></div>
       <div class="filter-group"><span>Build scope</span><div class="chips scope-chips">
-        <button class="scope-chip active" type="button" data-scope="all">ALL LEVELS</button>
-        <button class="scope-chip" type="button" data-scope="yes">STARTER</button>
-        <button class="scope-chip" type="button" data-scope="kinda">ADVANCED</button>
-        <button class="scope-chip" type="button" data-scope="no">EXPERT</button>
+        <button class="scope-chip active" type="button" data-scope="all">All levels</button>
+        <button class="scope-chip" type="button" data-scope="yes">Starter</button>
+        <button class="scope-chip" type="button" data-scope="kinda">Advanced</button>
+        <button class="scope-chip" type="button" data-scope="no">Expert</button>
       </div></div>
     </div>
 
-    <div class="directory-results-line"><p><strong id="result-count">{ranked.length}</strong> blueprints found</p><a href="/#waitlist">Suggest a product ↗</a></div>
+    <div class="directory-results-line"><p><strong id="result-count">{ranked.length}</strong> blueprints found</p><a href="/start">Suggest a product →</a></div>
 
     <div class="table-shell directory-table">
-      <div class="list-header"><span>RANK</span><span>PRODUCT IDEA</span><span>CATEGORY</span><span>MARKET PRICE</span><span>SCOPE</span><span>BUILT</span><span>DEMO</span></div>
+      <div class="list-header"><span>Rank</span><span>Product idea</span><span>Category</span><span>Market price</span><span>Scope</span><span>Built</span><span>Demo</span></div>
       <div id="app-list">
         {ranked.map((app, index) => (
           <div class="app-row" data-name={`${app.name} ${app.domain}`.toLowerCase()} data-category={app.category.toLowerCase()} data-scope={app.verdict} data-price={app.priceMonthly} data-votes={counts[app.slug] || 0} data-order={index}>
             <span class="rank">{String(index + 1).padStart(2, '0')}</span>
             <span class="app-id"><ProductMark name={app.name} domain={app.domain} /><a href={`/${app.slug}`}>{app.name}</a></span>
-            <span class="category">{categoryEmoji[app.category]} {app.category}</span>
+            <span class="category">{app.category}</span>
             <span class="price">${app.priceMonthly}/mo</span>
             <span class="scope-cell"><span class:list={["verdict", `verdict-${app.verdict}`]}>{verdictCopy[app.verdict].short}</span></span>
             <span class="votes">{counts[app.slug] || 0}</span>
-            <a class="demo-button" href={`https://${app.domain}`} target="_blank" rel="noopener" aria-label={`View ${app.name} demo`}><span class="demo-wide">VIEW DEMO</span><span class="demo-short">DEMO</span> ↗</a>
+            <a class="demo-button" href={`https://${app.domain}`} target="_blank" rel="noopener" aria-label={`View ${app.name} demo`}><span class="demo-wide">View demo</span><span class="demo-short">Demo</span> ↗</a>
           </div>
         ))}
       </div>
@@ -79,3 +78,30 @@ const jsonLd = [
     </div>
   </section>
 </BaseLayout>
+<style>
+  :global(.inner-theme) .directory-hero h1 { max-width: 12ch; }
+  :global(.inner-theme) .directory-search { max-width: 560px; margin-top: 28px; border-radius: 12px; background: #fff; border: 1px solid var(--rs-border-strong); box-shadow: 0 8px 24px -16px #3a2a1a40; }
+  :global(.inner-theme) .directory-search input { border: 0 !important; box-shadow: none !important; background: transparent; }
+  :global(.inner-theme) .search-key { font-size: 12px !important; color: var(--rs-faint); border-color: var(--rs-border); }
+  :global(.inner-theme) .directory-main { padding: 8px 0 clamp(72px, 9vw, 120px); }
+  :global(.inner-theme) .directory-toolbar { align-items: end; margin-bottom: 20px; }
+  :global(.inner-theme) .directory-toolbar h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); }
+  :global(.inner-theme) .sort-control { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  :global(.inner-theme) .sort-control span { color: var(--rs-faint) !important; font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; }
+  :global(.inner-theme) .directory-filters { padding: 18px 20px; border: 1px solid var(--rs-border); border-radius: var(--rs-radius); background: #fff; box-shadow: none; }
+  :global(.inner-theme) .filter-group > span { font-size: 14px !important; font-weight: 500; letter-spacing: 0 !important; text-transform: none !important; color: var(--rs-ink) !important; }
+  :global(.inner-theme) .directory-results-line { font-size: 14px; }
+  :global(.inner-theme) .directory-results-line p, :global(.inner-theme) .directory-results-line a { font-size: 14px !important; }
+  :global(.inner-theme) .directory-results-line a { color: var(--rs-accent); }
+  :global(.inner-theme) .table-shell { border-color: var(--rs-border); border-radius: var(--rs-radius); background: #fff; overflow: hidden; }
+  :global(.inner-theme) .list-header span { font-size: 13px !important; font-weight: 500; letter-spacing: 0 !important; text-transform: none !important; color: var(--rs-faint) !important; }
+  :global(.inner-theme) .app-row { border-color: var(--rs-border); transition: background-color .2s ease; }
+  :global(.inner-theme) .app-row:hover { background: #fffbf4; }
+  :global(.inner-theme) .app-row .rank { color: var(--rs-faint); font-size: 14px; }
+  :global(.inner-theme) .app-row .app-id a { color: var(--rs-ink); font-size: 16px; font-weight: 500; }
+  :global(.inner-theme) .app-row .app-id a:hover { color: var(--rs-accent); }
+  :global(.inner-theme) .app-row :is(.category, .price, .votes) { font-size: 14px !important; color: var(--rs-muted); }
+  :global(.inner-theme) .verdict { font-size: 12px !important; font-weight: 500; letter-spacing: 0 !important; text-transform: none !important; border-radius: 999px; padding: 4px 10px; }
+  :global(.inner-theme) .demo-button { border: 1px solid var(--rs-border-strong); border-radius: 8px; font-size: 13px !important; font-weight: 500; letter-spacing: 0 !important; color: var(--rs-ink); background: #fff; }
+  :global(.inner-theme) .demo-button:hover { border-color: var(--rs-ink); }
+</style>

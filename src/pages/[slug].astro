@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductMark from '../components/ProductMark.astro';
-import { categoryEmoji, getApp, getApps, verdictCopy } from '../lib/apps';
+import { getApp, getApps, verdictCopy } from '../lib/apps';
 import { getVoteCounts } from '../lib/db';
 
 const app = getApp(Astro.params.slug || '');
@@ -33,34 +33,89 @@ const jsonLd = [
   <div class="detail-page">
   <section class="detail-hero">
     <div class="container">
-      <div class="detail-top">
-        <div><div class="detail-brand"><ProductMark name={app.name} domain={app.domain} loading="eager" /><div><p class="eyebrow">Product blueprint #{String(allApps.findIndex((item) => item.slug === app.slug) + 1).padStart(3, '0')}</p><span>{app.domain} · ${app.priceMonthly}/month market reference</span></div></div><h1>{app.name}</h1></div>
-        <div class="verdict-display"><p class="eyebrow">Recommended build scope</p><div class:list={["verdict-big", app.verdict]}>{verdict.kicker}</div></div>
-      </div>
-      <div class="detail-summary"><p>{app.notes}</p><div class="metric-box"><div class="metric"><strong>${app.priceMonthly}</strong><span>MARKET PRICE</span></div><div class="metric"><strong>{counts[app.slug] || 0}</strong><span>BUILDER LAUNCHES</span></div></div></div>
+      <div class="bp-brand"><ProductMark name={app.name} domain={app.domain} loading="eager" /><span>{app.domain}</span></div>
+      <h1>{app.name}</h1>
+      <p class="bp-lede">{app.notes}</p>
+      <dl class="bp-facts">
+        <div><dt>Build scope</dt><dd><span class:list={["verdict", `verdict-${app.verdict}`]}>{verdict.short}</span> {verdict.label}</dd></div>
+        <div><dt>Market price</dt><dd>${app.priceMonthly}<small>/month</small></dd></div>
+        <div><dt>Builder launches</dt><dd>{counts[app.slug] || 0}</dd></div>
+      </dl>
     </div>
   </section>
 
-  <div class="container detail-grid">
+  <div class="container detail-grid bp-grid">
     <article>
-      <section class="block reveal" id="prompt"><div class="block-head"><div><p class="eyebrow">Your product starting point</p><h2>Agent build prompt</h2></div><p>Free and ready to copy</p></div>
-        <div class="code-wrap"><div class="code-toolbar"><span class="dots"><i></i><i></i><i></i></span><span>{app.slug}-product.prompt</span><span>Launch specification</span></div><pre id="build-prompt">{app.prompt}</pre></div>
+      <section class="block" id="prompt"><div class="block-head"><h2>Agent build prompt</h2><p>Free and ready to copy</p></div>
+        <div class="code-wrap"><div class="code-toolbar"><span class="dots"><i></i><i></i><i></i></span><span>{app.slug}-product.prompt</span></div><pre id="build-prompt">{app.prompt}</pre></div>
         <div class="agent-buttons">
-          <button class="copy-button" type="button" data-agent="claude" data-prompt={app.prompt}>⌁ COPY FOR CLAUDE CODE</button>
-          <button class="copy-button" type="button" data-agent="codex" data-prompt={app.prompt}>⌁ COPY FOR CODEX</button>
-          <button class="copy-button" type="button" data-agent="cursor" data-prompt={app.prompt}>⌁ COPY FOR CURSOR</button>
+          <button class="copy-button" type="button" data-agent="claude" data-prompt={app.prompt}>Copy for Claude Code</button>
+          <button class="copy-button" type="button" data-agent="codex" data-prompt={app.prompt}>Copy for Codex</button>
+          <button class="copy-button" type="button" data-agent="cursor" data-prompt={app.prompt}>Copy for Cursor</button>
         </div>
       </section>
 
-      <section class="block reveal"><div class="block-head"><div><p class="eyebrow">Plan for the hard parts</p><h2>What still needs work</h2></div></div><ul class="loss-list">{app.whatYouLose.map((loss) => <li>{loss}</li>)}</ul></section>
-      <section class="block reveal"><div class="block-head"><div><p class="eyebrow">Scope it intelligently</p><h2>Build strategy</h2></div></div><p class="notes">{app.notes}</p></section>
-      <section class="block reveal"><div class="block-head"><div><p class="eyebrow">Start with proven code</p><h2>Open source codebases</h2></div></div><div class="prior-links">{app.priorArt.map((item) => <a href={item.url} target="_blank" rel="noopener"><span>{item.title}</span><span>Explore source ↗</span></a>)}</div></section>
-      <section class="block reveal"><div class="block-head"><div><p class="eyebrow">Find another opportunity</p><h2>Related blueprints</h2></div></div><div class="related-grid">{related.map((item) => <a class="related" href={`/${item.slug}`}><ProductMark name={item.name} domain={item.domain} /><h3>{item.name}</h3><p>{categoryEmoji[item.category]} {item.category} · ${item.priceMonthly}/mo market</p><span class:list={["verdict", `verdict-${item.verdict}`]}>{verdictCopy[item.verdict].short}</span></a>)}</div></section>
-      <section class="block faq reveal"><div class="block-head"><div><p class="eyebrow">Before you launch</p><h2>FAQ</h2></div></div>{faqs.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>
+      <section class="block"><div class="block-head"><h2>What still needs work</h2></div><ul class="loss-list">{app.whatYouLose.map((loss) => <li>{loss}</li>)}</ul></section>
+      <section class="block"><div class="block-head"><h2>Open source codebases</h2></div><div class="prior-links">{app.priorArt.map((item) => <a href={item.url} target="_blank" rel="noopener"><span>{item.title}</span><span>Explore source ↗</span></a>)}</div></section>
+      <section class="block"><div class="block-head"><h2>Related blueprints</h2></div><div class="related-grid">{related.map((item) => <a class="related" href={`/${item.slug}`}><ProductMark name={item.name} domain={item.domain} /><h3>{item.name}</h3><p>{item.category} · ${item.priceMonthly}/mo market</p><span class:list={["verdict", `verdict-${item.verdict}`]}>{verdictCopy[item.verdict].short}</span></a>)}</div></section>
+      <section class="block faq"><div class="block-head"><h2>Before you launch</h2></div>{faqs.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>
     </article>
     <aside>
-      <div class="side-card"><p class="eyebrow">Built by the community</p><h3>Did you build it?</h3><p>Count your launch when you have a working version that someone else can use.</p><button class="button vote-button" type="button" data-vote={app.slug}>▲ I BUILT THIS · <span>{counts[app.slug] || 0}</span></button><a class="button secondary share-button" href={`/showcase#submit-build`}>LIST YOUR PRODUCT</a><button class="button secondary share-button" type="button" data-share data-url={url} data-text={`I found a ready to use ${app.name} product blueprint on Rethinksoft. ${verdict.label}.`}>𝕏 SHARE THE BLUEPRINT</button><p class="form-note" data-vote-note aria-live="polite">ONE BUILD PER NETWORK.</p></div>
+      <div class="side-card"><h3>Did you build it?</h3><p>Count your launch when you have a working version that someone else can use.</p><button class="button vote-button" type="button" data-vote={app.slug}>I built this · <span>{counts[app.slug] || 0}</span></button><a class="button secondary share-button" href={`/showcase#submit-build`}>List your product</a><button class="button secondary share-button" type="button" data-share data-url={url} data-text={`I found a ready to use ${app.name} product blueprint on Rethinksoft. ${verdict.label}.`}>Share on X</button><p class="form-note" data-vote-note aria-live="polite">One build per network.</p></div>
     </aside>
   </div>
   </div>
 </BaseLayout>
+<style>
+  :global(.inner-theme) .detail-hero h1 { margin: 18px 0 16px; }
+  .bp-brand { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--rs-muted); }
+  .bp-brand :global(.product-mark) { width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--rs-border); }
+  .bp-lede { max-width: 620px; margin: 0; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.55; color: #4f4a44 !important; }
+  .bp-facts { display: flex; flex-wrap: wrap; gap: 0; margin: 32px 0 0; padding: 0; border: 1px solid var(--rs-border); border-radius: var(--rs-radius); background: #ffffffcc; width: max-content; max-width: 100%; }
+  .bp-facts > div { padding: 14px 22px; border-right: 1px solid var(--rs-border); }
+  .bp-facts > div:last-child { border-right: 0; }
+  .bp-facts dt { font-size: 13px; color: var(--rs-faint); }
+  .bp-facts dd { margin: 4px 0 0; font-size: 18px; letter-spacing: -.02em; color: var(--rs-ink); display: flex; align-items: center; gap: 8px; }
+  .bp-facts dd small { font-size: 13px !important; color: var(--rs-faint); }
+  :global(.inner-theme) .bp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; padding: 8px 0 clamp(72px, 9vw, 120px); }
+  :global(.inner-theme) .bp-grid > article { display: grid; gap: 16px; }
+  :global(.inner-theme) .bp-grid .block { padding: clamp(22px, 3vw, 32px); }
+  :global(.inner-theme) .bp-grid .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 18px; }
+  :global(.inner-theme) .bp-grid .block-head h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); }
+  :global(.inner-theme) .bp-grid .block-head p { margin: 0; font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--rs-faint); }
+  :global(.inner-theme) .bp-grid .code-wrap { border: 1px solid #2e2620; border-radius: 12px; background: #1f1813; overflow: hidden; }
+  :global(.inner-theme) .bp-grid .code-toolbar { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid #3a3029; background: #261e18; color: #b6aa9c; font-size: 13px !important; }
+  :global(.inner-theme) .bp-grid pre { margin: 0; padding: 18px 20px; max-height: 320px; overflow: auto; white-space: pre-wrap; color: #f2e9dc; font: 400 13.5px/1.7 'JetBrains Mono', ui-monospace, monospace !important; background: transparent; }
+  :global(.inner-theme) .bp-grid .agent-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  :global(.inner-theme) .bp-grid .copy-button.copied { border-color: #8fb48a; background: #eef7ec; }
+  :global(.inner-theme) .bp-grid .loss-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rs-border); }
+  :global(.inner-theme) .bp-grid .loss-list li { padding: 14px 0 14px 28px; border-bottom: 1px solid var(--rs-border); font-size: 16px; position: relative; }
+  :global(.inner-theme) .bp-grid .loss-list li::before { content: ''; position: absolute; left: 4px; top: 22px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--rs-accent); background: none; }
+  :global(.inner-theme) .bp-grid .prior-links { display: grid; gap: 0; border-top: 1px solid var(--rs-border); }
+  :global(.inner-theme) .bp-grid .prior-links a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rs-border); color: var(--rs-ink); font-size: 16px; }
+  :global(.inner-theme) .bp-grid .prior-links a span:last-child { color: var(--rs-faint); font-size: 14px; }
+  :global(.inner-theme) .bp-grid .prior-links a:hover span:last-child { color: var(--rs-accent); }
+  :global(.inner-theme) .bp-grid .related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  :global(.inner-theme) .bp-grid .related { display: grid; gap: 8px; align-content: start; justify-items: start; padding: 18px; border: 1px solid var(--rs-border); border-radius: 12px; color: var(--rs-ink); transition: border-color .2s ease, transform .4s var(--rs-ease); }
+  :global(.inner-theme) .bp-grid .related:hover { border-color: var(--rs-border-strong); transform: translateY(-2px); }
+  :global(.inner-theme) .bp-grid .related h3 { margin: 6px 0 0; font-size: 18px; }
+  :global(.inner-theme) .bp-grid .related p { margin: 0; font-size: 14px; }
+  :global(.inner-theme) .bp-grid .faq details { border-top: 1px solid var(--rs-border); }
+  :global(.inner-theme) .bp-grid .faq details:last-child { border-bottom: 1px solid var(--rs-border); }
+  :global(.inner-theme) .bp-grid .faq summary { padding: 16px 0; font-size: 16px; font-weight: 500; }
+  :global(.inner-theme) .bp-grid .faq details p { margin: 0 0 18px; font-size: 15px; line-height: 1.6; }
+  :global(.inner-theme) .bp-grid aside { position: sticky; top: 88px; }
+  :global(.inner-theme) .bp-grid .side-card { display: grid; gap: 10px; padding: 24px; background: var(--rs-sand); border-color: var(--rs-sand-line); }
+  :global(.inner-theme) .bp-grid .side-card h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.035em; }
+  :global(.inner-theme) .bp-grid .side-card > p:not(.form-note) { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #574d40; }
+  :global(.inner-theme) .bp-grid .side-card .button { width: 100%; }
+  :global(.inner-theme) .bp-grid .vote-button.voted { background: var(--rs-accent); border-color: var(--rs-accent); }
+  :global(.inner-theme) .bp-grid .side-card .form-note { margin: 4px 0 0; text-align: center; color: #6b604f !important; }
+  @media (max-width: 900px) {
+    :global(.inner-theme) .bp-grid { grid-template-columns: minmax(0, 1fr); }
+    :global(.inner-theme) .bp-grid aside { position: static; }
+    :global(.inner-theme) .bp-grid .agent-buttons, :global(.inner-theme) .bp-grid .related-grid { grid-template-columns: 1fr; }
+    .bp-facts { width: 100%; }
+    .bp-facts > div { flex: 1 1 140px; }
+  }
+</style>

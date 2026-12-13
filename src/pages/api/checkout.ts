@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
+import { getFounderBusiness, getLaunchBrief } from '../../lib/db';
 
-export const POST: APIRoute = async ({ request, redirect, url }) => {
+export const POST: APIRoute = async ({ request, redirect, url, cookies }) => {
   const form = await request.formData().catch(() => null);
   const plan = form?.get('plan');
   if (plan !== 'launch' && plan !== 'portfolio') {
@@ -20,6 +21,19 @@ export const POST: APIRoute = async ({ request, redirect, url }) => {
     success_url: new URL('/start', origin).href,
     cancel_url: new URL('/?checkout=cancelled#pricing', origin).href,
   });
+  const businessId = form?.get('business');
+  if (businessId !== null && businessId !== undefined) {
+    const [id, token] = (cookies.get('rethink_founder')?.value || '').split('.');
+    if (!id || !token || id !== businessId || !getFounderBusiness(id, token)) {
+      return new Response('Workspace unavailable', { status: 403 });
+    }
+    body.set('client_reference_id', id);
+    body.set('subscription_data[metadata][business_id]', id);
+    const template = getLaunchBrief(id)?.template;
+    if (template) body.set('subscription_data[metadata][template]', template);
+    body.set('success_url', new URL('/founder/' + id, origin).href);
+    body.set('cancel_url', new URL('/founder/' + id, origin).href);
+  }
   try {
     const result = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',

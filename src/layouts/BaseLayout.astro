@@ -35,9 +35,10 @@ interface Props {
 const { title, description, image = '/og/home.png', jsonLd, pageClass, noindex = false, crumbs } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const navLinks = [
+  { label: 'Create', href: '/create', match: ['/create', '/websites', '/slides', '/chat', '/videos', '/canvas', '/agent-skills', '/plugins', '/carousel', '/app-builder'] },
   { label: 'Templates', href: '/#templates', match: ['/templates', '/studio'] },
   { label: 'Browse apps', href: '/opportunities', match: ['/opportunities', '/directory', '/start'] },
-  { label: 'Pricing', href: '/#pricing', match: [] },
+  { label: 'Pricing', href: '/pricing', match: ['/pricing'] },
   { label: 'Resources', href: '/resources', match: ['/resources', '/tools', '/deals', '/company-directory', '/open-source', '/news', '/jobs', '/showcase', '/sell', '/partner', '/sprint-setup'] },
   { label: 'FAQ', href: '/faq', match: ['/faq'] },
 ];

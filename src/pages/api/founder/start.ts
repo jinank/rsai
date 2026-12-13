@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createFounderBusiness } from '../../../lib/db';
+import { starters } from '../../../lib/starters';
 
 const validStages = new Set(['idea', 'validating', 'building', 'launched', 'growing']);
 
@@ -11,6 +12,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const founderName = String(body.get('founderName') || '').trim();
   const businessName = String(body.get('businessName') || '').trim();
   const idea = String(body.get('idea') || '').trim();
+  const template = starters.find(item => item.slug === body.get('template'));
+  const region = String(body.get('region') || '').trim().slice(0, 120);
+  const requirements = String(body.get('requirements') || '').trim().slice(0, 1200);
   const targetCustomer = String(body.get('targetCustomer') || '').trim();
   const category = String(body.get('category') || '').trim();
   const stage = String(body.get('stage') || '').trim();
@@ -34,6 +38,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const created = createFounderBusiness({
     email, founderName, businessName, idea, targetCustomer, category, stage, websiteUrl,
+    launchBrief: { template: template?.slug, region, requirements },
     monthlyRevenue: Number.isFinite(monthlyRevenue) ? monthlyRevenue : 0,
     customerCount: Number.isFinite(customerCount) ? customerCount : 0,
     primaryGoal,

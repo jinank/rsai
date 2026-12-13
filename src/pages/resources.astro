@@ -1,15 +1,91 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const resources=[
-  { code:'01',title:'Free Tools',text:'Practical tools for audits, research, content, and websites.',href:'/tools',meta:'TOOLS' },
-  { code:'02',title:'RS Deals',text:'Cloud, AI, and developer credits to lower your launch costs.',href:'/deals',meta:'SAVINGS' },
-  { code:'03',title:'Product Research',text:'Compare software markets and see what it takes to build each product.',href:'/directory',meta:'RESEARCH' },
-  { code:'04',title:'Community Showcase',text:'See live products other builders have launched.',href:'/showcase',meta:'INSPIRATION' },
+const resources = [
+  { title: 'Free Tools', text: 'Practical tools for audits, research, content, and websites.', href: '/tools', meta: 'Tools' },
+  { title: 'RS Deals', text: 'Cloud, AI, and developer credits to lower your launch costs.', href: '/deals', meta: 'Savings' },
+  { title: 'Product Research', text: 'Compare software markets and see what it takes to build each product.', href: '/directory', meta: 'Research' },
+  { title: 'Community Showcase', text: 'See live products other builders have launched.', href: '/showcase', meta: 'Inspiration' },
 ];
-const title='Resources | Rethinksoft';
-const description='Free tools, deals, product research, and examples to help you launch and grow your software business.';
+const title = 'Resources | Rethinksoft';
+const description = 'Free tools, deals, product research, and examples to help you launch and grow your software business.';
 ---
 <BaseLayout {title} {description} pageClass="hub-page">
-  <section class="hub-hero resources-hero rs-page-head"><div class="container"><p class="eyebrow">Launch and grow</p><h1>Resources</h1><p>Free tools, deals, and research to help you launch and grow your software business.</p></div></section>
-  <section class="hub-main container"><div class="resource-hub-grid">{resources.map((item)=><a href={item.href}><span>{item.code}</span><p class="hub-label">{item.meta}</p><h2>{item.title}</h2><p>{item.text}</p><strong>Explore resource →</strong></a>)}</div></section>
+  <section class="hub-hero rs-page-head"><div class="container">
+    <h1>Resources</h1>
+    <p>Free tools, deals, and research to help you launch and grow your software business.</p>
+  </div></section>
+
+  <section class="container rs-index" aria-label="Resources">
+    <ul>
+      {resources.map((item) => (
+        <li><a href={item.href}>
+          <span class="rs-index-meta">{item.meta}</span>
+          <span class="rs-index-title">{item.title}</span>
+          <span class="rs-index-text">{item.text}</span>
+          <svg class="rs-index-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a></li>
+      ))}
+    </ul>
+
+    <a class="rs-feature" href="/tools/claude-website-skills">
+      <div>
+        <span class="rs-feature-price">$5 PDF guide</span>
+        <h2>Claude Website Skills</h2>
+        <p>Nine Claude skills, a starter prompt and checks for websites that don’t look AI-made.</p>
+      </div>
+      <span class="rs-feature-cta">See what’s inside
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </span>
+    </a>
+    <a class="rs-feature" href="/tools/cutroom">
+      <div>
+        <span class="rs-feature-price">$5 Claude skill</span>
+        <h2>Cutroom</h2>
+        <p>Turn raw clips into finished vertical shorts with Claude: cuts, captions, colour, music and export, on your computer.</p>
+      </div>
+      <span class="rs-feature-cta">See the six looks
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </span>
+    </a>
+  </section>
 </BaseLayout>
+<style>
+  .rs-index { padding: 8px 0 clamp(72px, 10vw, 128px); }
+  .rs-index ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rs-border); }
+  .rs-index li { border-bottom: 1px solid var(--rs-border); }
+  .rs-index li a {
+    display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1.1fr) 28px; align-items: center; gap: 24px;
+    padding: clamp(22px, 3vw, 34px) 8px; color: var(--rs-ink);
+    transition: background-color .3s ease, padding .45s var(--rs-ease);
+  }
+  .rs-index li a:hover { background: #fffdf9; padding-inline: 20px 12px; }
+  .rs-index-meta { font-size: 14px; color: var(--rs-faint); }
+  .rs-index-title { font-size: clamp(26px, 3vw, 38px); font-weight: 400; letter-spacing: -.045em; line-height: 1.05; }
+  .rs-index-text { font-size: 16px; line-height: 1.55; color: var(--rs-muted); }
+  .rs-index svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rs-index-arrow { justify-self: end; color: var(--rs-faint); transition: transform .45s var(--rs-ease), color .2s ease; }
+  .rs-index li a:hover .rs-index-arrow { transform: translateX(4px); color: var(--rs-ink); }
+
+  .rs-feature {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px;
+    margin-top: clamp(40px, 6vw, 72px); padding: clamp(28px, 4vw, 48px);
+    border: 1px solid var(--rs-sand-line); border-radius: 20px; background: var(--rs-sand); color: var(--rs-ink);
+    transition: transform .45s var(--rs-ease), box-shadow .45s var(--rs-ease);
+  }
+  .rs-feature:hover { transform: translateY(-3px); box-shadow: var(--rs-shadow-lift); }
+  .rs-feature > div { max-width: 560px; }
+  .rs-feature-price { display: inline-block; padding: 5px 10px; border-radius: 6px; background: #fff9ed; font-size: 14px; }
+  .rs-feature h2 { margin: 18px 0 10px; font-size: clamp(30px, 3.6vw, 46px); }
+  .rs-feature p { margin: 0; font-size: 17px; line-height: 1.55; color: #574d40 !important; }
+  .rs-feature-cta { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px; border-radius: 10px; background: var(--rs-button); color: #fff; font-size: 15px; font-weight: 500; }
+  .rs-feature-cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--rs-ease); }
+  .rs-feature:hover .rs-feature-cta svg { transform: translateX(3px); }
+
+  @media (max-width: 860px) {
+    .rs-index li a { grid-template-columns: minmax(0, 1fr) 24px; gap: 6px 16px; }
+    .rs-index-meta { grid-column: 1; }
+    .rs-index-title { grid-column: 1; }
+    .rs-index-text { grid-column: 1; }
+    .rs-index-arrow { grid-column: 2; grid-row: 1 / span 3; }
+  }
+</style>

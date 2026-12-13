@@ -7,21 +7,20 @@ const description = 'Privately submit a live, independently built software produ
   <section class="creator-hero">
     <div class="container creator-grid">
       <div>
-        <p class="eyebrow">Private product submissions</p>
         <h1>You build it.<br />We <em>sell it.</em></h1>
         <p>Built a working alternative to popular software? Send it to Rethinksoft privately. We review the creator, audit the live product, package the offer, create the listing, handle buyers, and sell it through our curated catalog.</p>
         <div class="managed-notice"><strong>No seller accounts. No self-publishing.</strong><p>Submitting a product never creates a public profile or listing. Nothing goes live until Rethinksoft approves the product and agrees commercial terms with you.</p></div>
-        <div class="creator-terms">
-          <span><b>01 Submit</b> public identity and live product</span>
-          <span><b>02 Audit</b> functionality, ownership, and delivery</span>
-          <span><b>03 Package</b> positioning, pricing, and listing</span>
-          <span><b>04 Sell</b> Rethinksoft manages buyers and fulfillment</span>
-        </div>
-        <div class="submission-rules"><p class="eyebrow">Required before review</p><ul><li>A public X, LinkedIn, GitHub, or established creator identity</li><li>A live HTTPS product that our team can test</li><li>Proof that you own or can commercially license the source</li><li>Clear disclosure of open source dependencies and limitations</li></ul></div>
+        <ol class="rs-steps">
+          <li><b>Submit</b> public identity and live product</li>
+          <li><b>Audit</b> functionality, ownership, and delivery</li>
+          <li><b>Package</b> positioning, pricing, and listing</li>
+          <li><b>Sell</b> Rethinksoft manages buyers and fulfillment</li>
+        </ol>
+        <div class="submission-rules"><h2>Required before review</h2><ul><li>A public X, LinkedIn, GitHub, or established creator identity</li><li>A live HTTPS product that our team can test</li><li>Proof that you own or can commercially license the source</li><li>Clear disclosure of open source dependencies and limitations</li></ul></div>
       </div>
 
       <form class="creator-form" data-creator-form>
-        <div><p class="eyebrow">Request a private review</p><h2>Tell us what you built.</h2><p>Rethinksoft will contact you directly if the product fits the catalog.</p></div>
+        <div><h2>Tell us what you built</h2><p>Rethinksoft will contact you directly if the product fits the catalog.</p></div>
         <input class="hp" name="company" tabindex="-1" autocomplete="off" />
         <label>Your email<input name="email" type="email" placeholder="builder@studio.com" required /></label>
         <label>Public persona URL<input name="publicProfileUrl" type="url" placeholder="https://x.com/you or https://github.com/you" required /></label>
@@ -34,7 +33,7 @@ const description = 'Privately submit a live, independently built software produ
         <label>What is included and what are the known limitations?<textarea name="notes" rows="5" placeholder="Describe the buyer, core workflows, source delivery, setup, support, dependencies, and anything that does not work yet." required></textarea></label>
         <label class="submission-check"><input name="ownershipConfirmed" type="checkbox" value="yes" required /><span>I confirm that I own the submitted work or have the rights required to sell and license it.</span></label>
         <label class="submission-check"><input name="liveConfirmed" type="checkbox" value="yes" required /><span>I confirm that the submitted website is live and Rethinksoft may test and audit it.</span></label>
-        <button class="button" type="submit">REQUEST PRIVATE REVIEW</button>
+        <button class="button" type="submit">Request a private review</button>
         <p class="form-note" aria-live="polite">Submission does not guarantee acceptance. We review every product manually.</p>
       </form>
     </div>

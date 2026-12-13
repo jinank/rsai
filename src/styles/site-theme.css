@@ -93,3 +93,92 @@ body.inner-theme {
   background: transparent;
   color: inherit;
 }
+
+/* Shared component styling for the internal catalog, tools, and workspaces. */
+body.inner-theme {
+  --rs-paper: #fafafa;
+  --rs-ink: #18181b;
+  --rs-muted: #52525b;
+  --rs-border: #e4e4e7;
+  --rs-sky: linear-gradient(#fff, #f8f8fa);
+  color: var(--rs-ink);
+  background: var(--rs-paper);
+}
+
+.inner-theme > main :is(h1, h2, h3) {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+
+.inner-theme > main :is(h1, .detail-top h1) {
+  font-size: clamp(30px, 4vw, 48px);
+}
+
+.inner-theme > main :is(h1, h2) em {
+  color: inherit;
+}
+
+.inner-theme > main :is(.hub-hero, .resource-hero, .catalog-hero, .pivot-hero, .directory-hero, .detail-hero, .community-hero, .tools-hero, .creator-hero, .compact-deals-hero) {
+  background: #fff;
+  border-bottom: 1px solid var(--rs-border);
+  padding-block: clamp(36px, 5vw, 68px);
+}
+
+.inner-theme > main :is(.catalog-card, .detail-grid .block, .repo-card, .resource-card, .hub-card, .company-card, .community-card, .founder-start-form, .start-aside, .os-panel, .product-options, .setup-quick-card) {
+  background: #fff;
+  color: var(--rs-ink);
+  border: 1px solid var(--rs-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px #18181b0a;
+}
+
+.inner-theme > main :is(input:not([type=checkbox],[type=radio],[type=color],[type=hidden]), select, textarea) {
+  border-color: #d4d4d8;
+  border-radius: 8px;
+  color: var(--rs-ink);
+  background-color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.inner-theme :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+.inner-theme > main :is(.hub-primary, .foundry-primary, .button:not(.secondary), .product-action, #download) {
+  background: #18181b;
+  border-color: #18181b;
+  color: white;
+  border-radius: 8px;
+}
+
+.inner-theme > main :is(.hub-primary, .foundry-primary, .button:not(.secondary), .product-action, #download):hover {
+  background: #3f3f46;
+  color: white;
+}
+
+.inner-theme .site-header {
+  background: #fff;
+  border: 1px solid var(--rs-border);
+  border-radius: 12px;
+}
+
+.inner-theme .site-header .header-apply-cta {
+  background: #18181b;
+  border-color: #18181b;
+}
+
+.inner-theme > main :is(.catalog-final, .product-next) {
+  background: #f4f4f5;
+  color: var(--rs-ink);
+  border-block: 1px solid var(--rs-border);
+}
+
+.inner-theme > main .catalog-final :is(h2, p) { color: var(--rs-ink); }
+.inner-theme > main .catalog-final a { background: #18181b; color: #fff; border-radius: 8px; }
+.inner-theme > main [data-preview] { background: #f4f4f5; border: 1px solid var(--rs-border); }
+.inner-theme > main .film-page { background: #f4f4f5; }
+.inner-theme > main .film-panel { background: white; border: 1px solid var(--rs-border); border-radius: 14px; }
+.inner-theme > main .film-deadline { color: var(--rs-ink); }

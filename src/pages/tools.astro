@@ -22,34 +22,41 @@ const jsonLd = {
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="tools-page">
   <section class="tools-hero">
     <div class="container">
-      <p class="eyebrow">Useful without another subscription</p>
       <h1>Free tools for people<br />who <em>build.</em></h1>
       <p>Audits, research, content, websites, and video tools selected or created to help independent founders move faster.</p>
-      <div class="tools-stats"><span><strong>{availableCount}</strong> available now</span><span><strong>{freeTools.length - availableCount}</strong> being built</span><span><strong>{freeTools.length}</strong> tools in the library</span></div>
+      <p class="tools-count">{availableCount} available now · {freeTools.length - availableCount} being built</p>
     </div>
   </section>
 
-  <section class="tools-library section container">
-    <div class="section-head">
-      <div><p class="eyebrow">The free tools library</p><h2>Find something useful.</h2></div>
-      <p>Available tools open immediately. Upcoming Rethinksoft tools are clearly marked so you always know what is ready.</p>
-    </div>
+  <section class="container tools-paid">
+    <a class="tools-paid-card" href="/tools/cutroom">
+      <div>
+        <span class="tools-paid-price">$5 · Claude skill</span>
+        <h2>Cutroom</h2>
+        <p>Raw clip in, finished short out. Claude cuts the pauses, captions every word, grades the colour and exports for Reels, Shorts and TikTok, all on your computer.</p>
+      </div>
+      <span class="tools-paid-cta">See the six looks <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+    </a>
+  </section>
+
+  <section class="tools-library container">
     <div class="tools-toolbar">
       <label class="tools-search"><span class="sr-only">Search free tools</span><input type="search" data-tools-search placeholder="Search audits, content, websites, or data" autocomplete="off" /></label>
       <div class="tool-chips" aria-label="Filter tools by category">
-        <button class="tool-chip active" type="button" data-tool-category="all">ALL</button>
-        {toolCategories.map((category) => <button class="tool-chip" type="button" data-tool-category={category.toLowerCase()}>{category.toUpperCase()}</button>)}
+        <button class="tool-chip active" type="button" data-tool-category="all">All</button>
+        {toolCategories.map((category) => <button class="tool-chip" type="button" data-tool-category={category.toLowerCase()}>{category}</button>)}
       </div>
     </div>
     <div class="free-tools-grid" data-tools-grid>
       {freeTools.map((item) => <div class="free-tool-slot" id={item.slug} data-tool-slot><FreeToolCard {item} /></div>)}
     </div>
-    <div class="tools-empty" data-tools-empty>No tools match that search.</div>
+    <div class="tools-empty" data-tools-empty hidden>No tools match that search. Try a shorter word or pick “All”.</div>
+    <p class="tools-legend">Available tools open immediately. Upcoming Rethinksoft tools are marked so you always know what is ready.</p>
   </section>
 
   <section class="tools-principles">
     <div class="container">
-      <div><p class="eyebrow">What free means here</p><h2>No bait and switch.</h2></div>
+      <div><h2>What free means here</h2></div>
       <div class="tools-principle-grid">
         <article><strong>Rethinksoft tools</strong><p>Our upcoming utilities will have a useful free experience with no account required where practical.</p></article>
         <article><strong>Third-party tools</strong><p>External services may use free credits or monthly limits. We state those limits instead of pretending they are unlimited.</p></article>
@@ -58,3 +65,35 @@ const jsonLd = {
     </div>
   </section>
 </BaseLayout>
+<style>
+  :global(.inner-theme) .tools-count { margin: 22px 0 0 !important; font-size: 15px !important; color: var(--rs-faint) !important; }
+  .tools-paid { padding: 0 0 28px; }
+  :global(.inner-theme) .tools-paid-card { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: clamp(22px, 3vw, 32px); border-radius: var(--rs-radius, 16px); background: #f3e8cf; color: #261c16; text-decoration: none; transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease; }
+  :global(.inner-theme) .tools-paid-card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -24px #261c1666; }
+  :global(.inner-theme) .tools-paid-card:focus-visible { outline: 3px solid #3659ab; outline-offset: 3px; }
+  :global(.inner-theme) .tools-paid-card h2 { margin: 6px 0 8px; font-size: clamp(28px, 3vw, 38px); font-weight: 400; letter-spacing: -.045em; }
+  :global(.inner-theme) .tools-paid-card p { margin: 0; max-width: 60ch; font-size: 16px; line-height: 1.55; color: #5e5446; }
+  .tools-paid-price { font-size: 14px; color: #3659ab; }
+  .tools-paid-cta { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+  .tools-paid-cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .tools-library { padding: 8px 0 clamp(72px, 9vw, 120px); }
+  :global(.inner-theme) .tools-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+  :global(.inner-theme) .tools-search { flex: 1 1 320px; max-width: 460px; }
+  :global(.inner-theme) .tools-search input { width: 100%; padding: 0 16px; }
+  :global(.inner-theme) .tool-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  :global(.inner-theme) .free-tools-grid { gap: 16px; }
+  :global(.inner-theme) .tools-empty { margin-top: 16px; padding: 48px 20px; border: 1px dashed var(--rs-border-strong); border-radius: var(--rs-radius); text-align: center; color: var(--rs-muted); }
+  :global(.inner-theme) .tools-empty[hidden] { display: none; }
+  .tools-legend { margin: 20px 0 0; font-size: 14px; color: var(--rs-faint) !important; }
+  :global(.inner-theme) .tools-principles { padding: clamp(56px, 8vw, 104px) 0; }
+  :global(.inner-theme) .tools-principles > .container { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+  :global(.inner-theme) .tools-principles h2 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); }
+  :global(.inner-theme) .tools-principle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 0; background: none; }
+  :global(.inner-theme) .tools-principle-grid article { padding: 4px 24px; border: 0; border-left: 1px solid var(--rs-sand-line); background: none; }
+  :global(.inner-theme) .tools-principle-grid strong { font-size: 16px; font-weight: 600; }
+  :global(.inner-theme) .tools-principle-grid p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #5e5446; }
+  @media (max-width: 860px) {
+    :global(.inner-theme) .tools-principles > .container, :global(.inner-theme) .tools-principle-grid { grid-template-columns: 1fr; }
+    :global(.inner-theme) .tools-principle-grid article { padding: 18px 0; border-left: 0; border-top: 1px solid var(--rs-sand-line); }
+  }
+</style>

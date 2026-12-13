@@ -10,16 +10,17 @@ const sections = selected?.sections || ['Overview', 'Services', 'Contact'];
 const accent = '#384b38';
 ---
 <BaseLayout title="Website studio | Rethinksoft" description="Customize and download your starter website.">
-  <section class="studio">
+  <section class="studio container">
     <aside>
       <h1>Website studio</h1>
+      <p class="studio-lede">Edit the words and colour, watch the page update, then download the HTML. Free, no account.</p>
       <label>Website name<input id="project-name" value={name} /></label>
       <label>Headline<textarea id="headline">{headline}</textarea></label>
       <label>Sections, one per line<textarea id="sections" rows="5">{sections.join('\n')}</textarea></label>
       <label>Accent color<input type="color" id="accent" value={accent} /></label>
-      <button id="download">Download HTML ↓</button>
+      <button id="download" type="button">Download HTML</button>
     </aside>
-    <iframe sandbox="" title="Live starter preview" srcdoc={starterHtml(name,headline,sections,accent)}></iframe>
+    <div class="studio-frame"><div class="studio-bar" aria-hidden="true"><i></i><i></i><i></i><span>Live preview</span></div><iframe sandbox="" title="Live starter preview" srcdoc={starterHtml(name,headline,sections,accent)}></iframe></div>
   </section>
 </BaseLayout>
 <script>
@@ -38,10 +39,19 @@ const accent = '#384b38';
   });
 </script>
 <style>
-  .studio{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:24px;padding:40px 4%;background:#fafafa}
-  aside{display:grid;align-content:start;gap:18px}h1{font-size:30px;margin:0}label{display:grid;gap:6px;font-size:14px}
-  input,textarea,button{padding:10px;border:1px solid #ccc;background:white;color:#181818;border-radius:6px;font:inherit}
-  input[type=color]{padding:2px}button{background:#191919;color:white;cursor:pointer}
-  iframe{width:100%;min-height:65vh;background:white;border:1px solid #ddd;border-radius:10px}
-  @media(max-width:700px){.studio{grid-template-columns:1fr}}
+  .studio { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; padding: clamp(32px, 5vw, 64px) 0 clamp(72px, 9vw, 120px); }
+  aside { display: grid; align-content: start; gap: 18px; position: sticky; top: 88px; }
+  h1 { margin: 0; font-size: clamp(40px, 4.4vw, 56px) !important; }
+  .studio-lede { margin: -4px 0 8px; font-size: 16px; line-height: 1.55; }
+  label { display: grid; gap: 8px; }
+  input, textarea { width: 100%; padding: 10px 14px; font: inherit; }
+  textarea { resize: vertical; }
+  input[type=color] { width: 64px; height: 40px; min-height: 0 !important; padding: 3px; border: 1px solid var(--rs-border-strong); border-radius: 10px; background: #fff; cursor: pointer; }
+  #download { width: 100%; margin-top: 6px; }
+  .studio-frame { border: 1px solid var(--rs-border); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: var(--rs-shadow-lift); }
+  .studio-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--rs-border); background: var(--rs-paper); font-size: 13px; color: var(--rs-faint); }
+  .studio-bar i { width: 10px; height: 10px; border-radius: 50%; background: #e2d9cc; }
+  .studio-bar span { margin-left: 10px; }
+  iframe { display: block; width: 100%; min-height: 72vh; border: 0; background: white; }
+  @media (max-width: 760px) { .studio { grid-template-columns: 1fr; } aside { position: static; } iframe { min-height: 60vh; } }
 </style>

@@ -1,5 +1,4 @@
 ---
-import StoryStudio from './StoryStudio.astro';
 const modes = [
   {name:'Build', hint:'Describe the website you want to build…', template:'website-generator', shortcuts:[
     ['◎','Website','website-generator'], ['◫','Portfolio','custom-portfolio'], ['◇','Business hub','software-factory'],
@@ -12,7 +11,8 @@ const modes = [
 ---
 <section class="sky" id="create">
   <h1>Pick your favorite Software<br/>Grow your business.</h1>
-  <p>Start with an idea or a template. Make it yours<br/> in the Rethinksoft studio.</p>
+  <p>Choose software to launch, or tell us what you need.<br/> Go from product selection to a launch plan.</p>
+  <div class="launch-links"><a href="#templates">Explore products</a><a href="/start">Share your requirements ↗</a></div>
   <div class="desk">
     <div class="switch" aria-label="Choose a workspace">{modes.map((m,i)=><button data-mode={i} aria-pressed={i===0}>{m.name}</button>)}</div>
     {modes.map((m,i)=><div data-panel={i} hidden={i!==0}>
@@ -24,7 +24,6 @@ const modes = [
     </div>)}
   </div>
 </section>
-<StoryStudio />
 <script>
   function selectMode(index: string) {
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach(el => el.hidden = el.dataset.panel !== index);
@@ -42,6 +41,9 @@ const modes = [
   syncHash();
 </script>
 <style>
+  .launch-links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  .launch-links a { padding:9px 14px; border-radius:8px; background:#fff; color:#281f19; }
+  .launch-links a:first-child { background:#261e19; color:white; }
   section{color:#281f19;text-align:center}
   h1,h2,h3,p{margin:0}
   h1,h2{font:400 clamp(34px,4.8vw,68px)/1.02 Georgia,serif;letter-spacing:-.054em}

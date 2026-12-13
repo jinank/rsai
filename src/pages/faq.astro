@@ -24,7 +24,6 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
 ---
 <BaseLayout title="FAQ | Rethinksoft" description="Answers about Rethinksoft software, setup, and payments." {jsonLd}>
   <section class="questions container">
-    <p class="eyebrow">Help</p>
     <h1>Frequently asked questions</h1>
     <p class="lede">Quick answers about building, launching and getting paid.</p>
     {groups.map(group => (
@@ -40,20 +39,20 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   </section>
 </BaseLayout>
 <style>
-  .questions{max-width:760px;padding:48px 0 100px}
-  :global(.inner-theme) .questions h1{margin:10px 0 0}
+  .questions{max-width:760px;padding:clamp(36px,6vw,84px) 0 110px}
+  :global(.inner-theme) .questions h1{margin:0}
   :global(.inner-theme) .questions .lede{margin:14px 0 8px;font-size:18px}
-  :global(.inner-theme) .questions .group{margin-top:40px}
-  :global(.inner-theme) .questions .group h2{font-size:26px;margin:0 0 8px}
+  :global(.inner-theme) .questions .group{margin-top:56px}
+  :global(.inner-theme) .questions .group h2{font-size:28px;margin:0 0 14px}
   :global(.inner-theme) .questions details{border-top:1px solid #e8e1d7;border-bottom:0!important}
   :global(.inner-theme) .questions .group details:last-child{border-bottom:1px solid #e8e1d7!important}
-  :global(.inner-theme) .questions summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:600;font-size:17px;list-style:none}
+  :global(.inner-theme) .questions summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:500;font-size:18px;letter-spacing:-.015em;list-style:none;transition:color .2s ease}
   :global(.inner-theme) .questions summary::-webkit-details-marker{display:none}
-  :global(.inner-theme) .questions summary::after{content:'+';font-size:22px;line-height:1;color:#265770}
+  :global(.inner-theme) .questions summary::after{content:'+';font-size:22px;line-height:1;color:var(--rs-accent)}
   :global(.inner-theme) .questions details[open] summary::after{content:'−'}
-  :global(.inner-theme) .questions details p{line-height:1.6;margin:0 0 20px;max-width:620px}
-  :global(.inner-theme) .questions .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:56px;padding:28px;border:1px solid #e8e1d7;border-radius:14px;background:#fff}
+  :global(.inner-theme) .questions details p{line-height:1.65;margin:-4px 0 22px;max-width:620px;font-size:16px}
+  :global(.inner-theme) .questions .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:56px;padding:clamp(24px,4vw,40px);border:1px solid var(--rs-sand-line);border-radius:20px;background:var(--rs-sand)}
   :global(.inner-theme) .questions .ask h2{font-size:26px;margin:0}
   :global(.inner-theme) .questions .ask p{margin:6px 0 0}
-  :global(.inner-theme) .questions .ask .button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-size:15px}
+  :global(.inner-theme) .questions .ask p{color:#574d40}
 </style>

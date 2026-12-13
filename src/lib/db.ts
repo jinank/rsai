@@ -235,9 +235,22 @@ function createInitialGoals(stage: string, targetCustomer: string, primaryGoal: 
   ];
 }
 
+export type LaunchBrief = { template?: string; region: string; requirements: string };
+
+db.exec(`CREATE TABLE IF NOT EXISTS founder_launch_briefs (
+  business_id TEXT PRIMARY KEY REFERENCES founder_businesses(id) ON DELETE CASCADE,
+  brief TEXT NOT NULL
+)`);
+
+export function getLaunchBrief(id: string): LaunchBrief | undefined {
+  const row = db.prepare('SELECT brief FROM founder_launch_briefs WHERE business_id = ?').get(id) as { brief: string } | undefined;
+  return row ? JSON.parse(row.brief) as LaunchBrief : undefined;
+}
+
 export function createFounderBusiness(input: {
   email: string; founderName: string; businessName: string; idea: string; targetCustomer: string; category: string;
   stage: string; websiteUrl: string; monthlyRevenue: number; customerCount: number; primaryGoal: string;
+  launchBrief?: LaunchBrief;
 }) {
   const id = randomUUID();
   const accessToken = randomBytes(32).toString('hex');
@@ -252,6 +265,16 @@ export function createFounderBusiness(input: {
     );
     const insertGoal = db.prepare('INSERT INTO founder_goals (business_id, title, category, position) VALUES (?, ?, ?, ?)');
     createInitialGoals(input.stage, input.targetCustomer, input.primaryGoal).forEach(([title, category], index) => insertGoal.run(id, title, category, index));
+    if (input.launchBrief) {
+      db.prepare('INSERT INTO founder_launch_briefs (business_id, brief) VALUES (?, ?)').run(id, JSON.stringify(input.launchBrief));
+      const checklist = [
+        ['Prepare brand colors, launch graphics, and social creatives', 'DESIGN'],
+        ['Outline the launch video with a hook, demo, and call to action', 'VIDEO'],
+        ['Plan landing pages, search topics, and questions customers ask', 'SEO & AEO'],
+        ['Confirm hosting, analytics, payments, and required integrations', 'LAUNCH'],
+      ];
+      checklist.forEach(([title, category], index) => insertGoal.run(id, title, category, 100 + index));
+    }
   });
   transaction();
   return { id, accessToken, rethinkScore };

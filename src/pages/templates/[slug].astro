@@ -6,119 +6,347 @@ import { starters, starterHtml } from '../../lib/starters';
 const item = starters.find(starter => starter.slug === Astro.params.slug);
 if (!item) return Astro.redirect('/404', 302);
 const opportunity = getOpportunity(item.slug);
+const comingSoon = Boolean(opportunity && opportunity.status !== 'live');
+const name = opportunity?.displayName ?? item.name;
 const category = opportunity?.category ?? item.category;
-const summary = opportunity?.summary ?? `Explore a ${item.name} starter with sections for ${item.sections.join(', ')}.`;
-const features = opportunity
-  ? [opportunity.summary, ...opportunity.risks]
-  : item.sections;
+const summary = opportunity?.summary ?? `A ${item.name} starter with sections for ${item.sections.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+const sections = opportunity ? [opportunity.summary] : item.sections;
+const considerations = opportunity ? opportunity.risks : [];
 const related = starters.filter(other => other.slug !== item.slug && other.category === item.category).slice(0, 3);
-const setup = opportunity ? `/start?opportunity=${item.slug}` : '/start';
-const preview = starterHtml(item.name, item.headline, opportunity ? [category, 'Projects', 'Activity'] : item.sections, '#265770')
+const setup = opportunity ? `/start?opportunity=${item.slug}` : `/start?template=${item.slug}`;
+const preview = starterHtml(item.name, item.headline, opportunity ? [category, 'Projects', 'Activity'] : item.sections, '#3659ab')
   .replace('</style>', 'body{font:14px system-ui;background:#fbfdfe}h1{font:650 clamp(24px,5vw,38px)/1.12 system-ui;margin:6% 0}h2{font-size:15px}article{padding:14px}</style>');
+
+const market = item.slug === 'cricket-live'
+  ? 'Test a local league or regional fan community first. Confirm score-data rights, coverage costs, and sponsor demand.'
+  : 'Choose a specific customer group and region, then validate demand and distribution costs before launch.';
+
+const checks = opportunity?.validate.length
+  ? opportunity.validate.map(title => ({ title, note: '' }))
+  : [
+      { title: 'Pick one customer group and one region', note: 'A narrow first audience is easier to reach and easier to learn from.' },
+      { title: 'Check demand and what it costs to reach people', note: 'Talk to a few likely customers and price out how you would find more of them.' },
+      { title: 'Test a price before you add more', note: 'Illustrative only: 25 paying customers at $20/month is $500/month before costs.' },
+    ];
+
+const contents = [
+  { href: '#preview', title: 'See it', note: 'The starter layout, on desktop and phone' },
+  { href: '#inside', title: 'What you get', note: 'The sections and what the plan covers' },
+  { href: '#setup', title: 'How setup works', note: 'Three steps, scope before you pay' },
+  { href: '#checks', title: 'Before you launch', note: 'Three checks worth doing first' },
+  { href: '#plans', title: 'Plans', note: 'Launch or Portfolio, billed yearly' },
+  { href: '#questions', title: 'Questions', note: 'Preview, branding and billing' },
+];
+
+const outcomes = [
+  { title: `Your own ${name}`, note: 'The starter in your branding, on your own domain.' },
+  { title: opportunity ? 'A focused scope' : 'The starter sections', note: opportunity ? opportunity.summary : `${item.sections.join(', ').replace(/, ([^,]*)$/, ' and $1')}, ready to shape around your customers.` },
+  { title: 'Managed hosting', note: 'We host it and keep it updated, so you can focus on customers.' },
+  { title: 'A launch checklist', note: 'Three things to check before you share it with anyone.' },
+];
 ---
-<BaseLayout title={item.name + ' | Rethinksoft'} description={summary} pageClass="template-product-page" crumbs={[{ label: 'Templates', href: '/#templates' }, { label: item.name }]}>
-  <section class="product-heading">
-    <div class="product-width">
-      <p>{category} · {opportunity && opportunity.status !== 'live' ? 'Coming soon' : 'Product overview'}</p>
-      <h1>{item.name}</h1>
-      <p>{summary}</p>
+<BaseLayout title={item.name + ' | Rethinksoft'} description={summary} pageClass="template-product-page tp" crumbs={[{ label: 'Templates', href: '/#templates' }, { label: item.name }]}>
+  <section class="tp-hero tp-width">
+    <h1>{item.name}</h1>
+    <p class="tp-lede">{summary}</p>
+    <p class="tp-meta">
+      <span>{category}</span>
+      <span>{comingSoon ? 'Coming soon' : 'Available now'}</span>
+      {opportunity && <span>For {opportunity.audience.toLowerCase()}</span>}
+    </p>
+    <div class="tp-hero-actions">
+      <a class="button" href={setup}>Discuss your setup</a>
+      <a class="button secondary" href="#plans">See plans from $499/year</a>
+    </div>
+
+    <nav class="tp-contents" aria-label="On this page">
+      {contents.map(entry => (
+        <a href={entry.href}>
+          <strong>{entry.title}</strong>
+          <span>{entry.note}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="tp-sheet tp-width tp-outcomes" aria-labelledby="outcomes-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>What you end up with</span></header>
+    <h2 id="outcomes-title">When you're done, you'll have</h2>
+    <ol class="tp-outcome-list">
+      {outcomes.map(outcome => <li><strong>{outcome.title}</strong><span>{outcome.note}</span></li>)}
+    </ol>
+  </section>
+
+  <section id="preview" class="tp-sheet tp-width" aria-labelledby="preview-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>See it</span></header>
+    <div class="tp-split-head">
+      <h2 id="preview-title">The starter layout</h2>
+      <div class="tp-toggle" role="group" aria-label="Preview width">
+        <button type="button" data-width="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-width="mobile" aria-pressed="false">Phone</button>
+      </div>
+    </div>
+    <figure data-preview="desktop">
+      <div class="tp-stage"><iframe title={item.name + ' starter layout preview'} sandbox="" srcdoc={preview}></iframe></div>
+      <figcaption>Illustrative layout. Live functionality depends on your setup.</figcaption>
+    </figure>
+  </section>
+
+  <section id="inside" class="tp-sheet tp-width" aria-labelledby="inside-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>What you get</span></header>
+    <h2 id="inside-title">What you get</h2>
+    <div class="tp-two">
+      <div>
+        <h3>{opportunity ? 'What it does' : 'Starter sections'}</h3>
+        <ul class="tp-rules">{sections.map(section => <li>{section}</li>)}</ul>
+        {considerations.length > 0 && <>
+          <h3>Worth knowing</h3>
+          <ul class="tp-rules tp-rules-quiet">{considerations.map(entry => <li>{entry}</li>)}</ul>
+        </>}
+      </div>
+      <div>
+        <h3>Included in every plan</h3>
+        <ul class="tp-rules">
+          <li>Custom branding and your own domain</li>
+          <li>Managed hosting</li>
+          <li>Updates</li>
+        </ul>
+        <p class="tp-small">Verified purchase counts and recent usage figures aren’t available for this listing.</p>
+      </div>
     </div>
   </section>
-  <div class="product-width product-layout">
-    <aside class="product-options">
-      <p class="plan-label">Managed hosting</p>
-      <h2 class="plan-price">$499 <small>/ year</small></h2>
-      <p>Starting price for one software business. Confirm your requirements before choosing a plan.</p>
-      <a class="product-action" href={setup}>Discuss your setup ↗</a>
-      <a class="plan-compare" href="/#pricing">Compare plans →</a>
-      <div class="plan-list">
-        <details open><summary>Launch <strong>$499/year</strong></summary><p>One software business, custom branding and domain, managed hosting, and updates.</p></details>
-        <details><summary>Portfolio <strong>$999/year</strong></summary><p>Up to three software businesses, priority support, and guided launch assistance.</p></details>
-      </div>
-      <dl><dt>Category</dt><dd>{category}</dd>{opportunity && <><dt>Best fit</dt><dd>{opportunity.audience}</dd></>}</dl>
-    </aside>
-    <div class="product-content">
-      <nav aria-label="Product sections"><a href="#overview">Overview</a><a href="#features">Features</a><a href="#setup">Setup</a><a href="#questions">FAQ</a></nav>
-      <section id="overview">
-        <figure data-preview>
-          <div class="product-preview-controls"><span>Starter preview</span><div role="group" aria-label="Preview width"><button type="button" data-width="desktop" aria-pressed="true">Desktop</button><button type="button" data-width="mobile" aria-pressed="false">Mobile</button></div></div>
-          <div class="preview-stage"><iframe title={item.name + ' starter layout preview'} sandbox="" srcdoc={preview}></iframe></div>
-          <figcaption>Illustrative layout. Live functionality depends on your setup.</figcaption></figure>
-        <h2>About {item.name}</h2><p>{summary}</p>
-      </section>
-      <section id="features"><h2>{opportunity ? 'Scope and considerations' : 'Starter sections'}</h2><ul class="feature-grid">{features.map(feature => <li>{feature}</li>)}</ul></section>
-      <section id="setup"><h2>How setup works</h2><ol><li>Share who will use the product and which workflows they need.</li><li>Confirm branding, integrations, and hosting requirements.</li><li>Choose a plan once the setup scope is clear.</li></ol></section>
-      <section id="questions">
-        <h2>Frequently asked questions</h2>
-        <details><summary>Is the preview a live app?</summary><p>It shows a starter layout. Live data and integrations depend on the product and your setup.</p></details>
-        <details><summary>Can I use my own branding?</summary><p>Managed plans include custom branding and domain setup.</p></details>
-        <details><summary>How is managed hosting billed?</summary><p>Managed plans are billed annually. See the pricing page for current plans.</p></details>
-      </section>
+
+  <section id="setup" class="tp-sheet tp-width" aria-labelledby="setup-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>How setup works</span></header>
+    <h2 id="setup-title">How setup works</h2>
+    <p class="tp-intro">You agree the scope with us before you choose a plan.</p>
+    <ol class="tp-steps">
+      <li><strong>Tell us who it's for</strong><span>Share who will use the product and which workflows they need.</span></li>
+      <li><strong>Confirm the details</strong><span>Branding, integrations and hosting requirements.</span></li>
+      <li><strong>Choose a plan</strong><span>Once the setup scope is clear, pick Launch or Portfolio.</span></li>
+    </ol>
+    <div class="tp-callout">
+      <strong>How you know it's ready</strong>
+      <p>You can say in one line who it's for, which workflows matter most, and what needs connecting. If you can't yet, start there.</p>
     </div>
-  </div>
-  {related.length > 0 && <section class="product-width related-products"><h2>Related templates</h2><ul class="feature-grid">{related.map(other => <li><a href={'/templates/' + other.slug}>{other.name} ↗</a></li>)}</ul></section>}
-  <section class="product-width product-next"><h2>Plan your launch</h2><p>Tell us what you want {item.name} to do for your business.</p><a class="product-action" href={setup}>Discuss your setup ↗</a></section>
+  </section>
+
+  <section id="checks" class="tp-sheet tp-width" aria-labelledby="checks-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>Before you launch</span></header>
+    <h2 id="checks-title">Three things to check before you launch</h2>
+    <p class="tp-intro">{market}</p>
+    <ul class="tp-checklist">
+      {checks.map((check, index) => (
+        <li>
+          <input type="checkbox" id={`check-${index}`} />
+          <label for={`check-${index}`}><strong>{check.title}</strong>{check.note && <span>{check.note}</span>}</label>
+        </li>
+      ))}
+    </ul>
+    <p class="tp-small">Tick them off as you go. Nothing here is saved or sent anywhere.</p>
+  </section>
+
+  <section id="plans" class="tp-sheet tp-width" aria-labelledby="plans-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>Plans</span></header>
+    <div class="tp-split-head">
+      <h2 id="plans-title">Plans</h2>
+      <a class="tp-link" href="/pricing">Compare all plans</a>
+    </div>
+    <p class="tp-intro">Managed plans are billed yearly. Confirm your requirements before choosing one.</p>
+    <div class="tp-plans">
+      <article>
+        <h3>Launch</h3>
+        <p class="tp-price">$499<small>/year</small></p>
+        <p>One software business, custom branding and domain, managed hosting, and updates.</p>
+        <a class="button" href={setup}>Discuss your setup</a>
+      </article>
+      <article>
+        <h3>Portfolio</h3>
+        <p class="tp-price">$999<small>/year</small></p>
+        <p>Up to three software businesses, priority support, and guided launch assistance.</p>
+        <a class="button secondary" href={setup}>Discuss your setup</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="questions" class="tp-sheet tp-width" aria-labelledby="questions-title">
+    <header class="tp-sheet-head"><span>{item.name}</span><span>Questions</span></header>
+    <h2 id="questions-title">Questions</h2>
+    <div class="tp-faq">
+      <details><summary>Is the preview a live app?</summary><p>It shows a starter layout. Live data and integrations depend on the product and your setup.</p></details>
+      <details><summary>Can I use my own branding?</summary><p>Managed plans include custom branding and domain setup.</p></details>
+      <details><summary>How is managed hosting billed?</summary><p>Managed plans are billed annually. See the <a href="/pricing">pricing page</a> for current plans.</p></details>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="tp-width tp-related" aria-labelledby="related-title">
+      <h2 id="related-title">Related templates</h2>
+      <ul>{related.map(other => <li><a href={'/templates/' + other.slug}>{other.name}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" /></svg></a></li>)}</ul>
+    </section>
+  )}
+
+  <section class="tp-width tp-next">
+    <h2>Tell us what {name} should do for you</h2>
+    <p>One line on who it's for is enough to start.</p>
+    <a class="button" href={setup}>Discuss your setup</a>
+  </section>
 </BaseLayout>
 <script>
   const preview = document.querySelector<HTMLElement>('[data-preview]');
-  const buttons = preview?.querySelectorAll<HTMLButtonElement>('[data-width]');
-  buttons?.forEach(button => button.addEventListener('click', () => {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-width]');
+  buttons.forEach(button => button.addEventListener('click', () => {
     if (!preview) return;
     preview.dataset.preview = button.dataset.width;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
   }));
 </script>
 <style>
-  :global(body.template-product-page) {
-    --rs-border: #e1e8ea;
-    --rs-muted: #52616b;
-    background: #fff;
-    color: #18272f;
-  }
-  .product-width { width: min(1320px, 92%); margin-inline: auto; font-size: 15px; line-height: 1.6; }
-  .product-heading { padding: clamp(28px, 4vw, 56px) 0 0; }
-  .product-heading h1, .product-width h2 {
-    font-family: Inter, system-ui, sans-serif;
-    font-weight: 700;
-    letter-spacing: -.035em;
-  }
-  .product-heading h1 { margin: 10px 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.18; }
-  .product-width h2 { font-size: clamp(20px, 2.2vw, 26px); }
-  .product-heading a, .product-heading p:first-of-type { font-size: 13px; color: var(--rs-muted); }
-  .product-heading p { max-width: 64ch; line-height: 1.6; }
-  .product-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 23vw, 260px); gap: clamp(20px, 3vw, 40px); padding-block: 18px 40px; }
-  .product-options { grid-column: 2; grid-row: 1; align-self: start; background: #fff; border: 1px solid var(--rs-border); border-radius: 14px; padding: 20px; font-size: 14px; box-shadow: 0 8px 28px #18272f0a; }
-  .plan-label { color: var(--rs-muted); margin: 0 0 7px; }
-  .product-options .plan-price { font-size: 34px; margin-bottom: 8px; }
-  .plan-price small { font: 14px Inter, sans-serif; }
-  .plan-compare { display: block; text-align: center; padding: 10px; border: 1px solid var(--rs-border); border-radius: 8px; }
-  .plan-list { margin-top: 22px; }
-  .plan-list summary strong { margin-left: 5px; font-size: 13px; }
-  .plan-list details[open] { border-color: #9ec9d9; background: #f1f9fb; }
-  .product-options h2, .product-content nav { margin-top: 0; }
-  .product-action { display: block; color: white; background: #24576e; border-radius: 8px; padding: 10px 14px; text-align: center; margin: 16px 0 10px; font-weight: 600; }
-  .product-action:hover { background: #193f51; color: white; }
-  .product-options dt { font-weight: 600; margin-top: 14px; }
-  .product-options dd { margin: 4px 0 0; }
-  .product-content { grid-column: 1; grid-row: 1; min-width: 0; }
-  .product-content nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--rs-border); padding-bottom: 12px; }
-  .product-content section { margin-top: 28px; scroll-margin-top: 24px; }
-  figure { margin: 0 0 24px; background: #e9f4f5; border-radius: 14px; padding: clamp(12px, 2vw, 22px); }
-  .product-preview-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: 13px; }
-  .product-preview-controls button { border: 1px solid #aac9d3; background: #fff; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
-  .product-preview-controls button[aria-pressed=true] { background: #265770; color: #fff; }
-  iframe { display: block; width: 100%; height: clamp(320px, 38vw, 460px); margin-inline: auto; border: 4px solid white; border-radius: 13px; background: white; box-shadow: 0 8px 20px #26577022; }
+  .tp-width { width: min(1040px, calc(100% - 40px)); margin-inline: auto; font-size: 16px; line-height: 1.6; }
+
+  /* Hero */
+  .tp-hero { padding: clamp(28px, 5vw, 64px) 0 clamp(32px, 4vw, 48px); }
+  .tp-hero h1 { margin: 0 0 16px; text-wrap: balance; }
+  .tp-lede { max-width: 58ch; margin: 0; font-size: clamp(18px, 1.6vw, 20px); line-height: 1.5; color: var(--rs-muted) !important; text-wrap: pretty; }
+  .tp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 0; padding: 0; }
+  .tp-meta span { padding: 4px 11px; border: 1px solid var(--rs-border-strong); border-radius: 999px; font-size: 13px; color: var(--rs-muted); background: #fff; }
+  .tp-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+  /* Contents boxes */
+  .tp-contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: clamp(36px, 5vw, 56px); border: 1px solid var(--rs-border-strong); border-radius: var(--rs-radius); background: #fff; overflow: hidden; }
+  .tp-contents a { position: relative; display: grid; gap: 2px; padding: 18px 44px 18px 20px; color: var(--rs-ink); border-right: 1px solid var(--rs-border); border-bottom: 1px solid var(--rs-border); transition: background-color .25s var(--rs-ease); }
+  .tp-contents a:nth-child(3n) { border-right: 0; }
+  .tp-contents a:nth-last-child(-n+3) { border-bottom: 0; }
+  .tp-contents strong { font-weight: 600; font-size: 16px; }
+  .tp-contents span { font-size: 14px; color: var(--rs-faint); line-height: 1.45; }
+  .tp-contents svg { position: absolute; top: 20px; right: 18px; width: 16px; height: 16px; fill: none; stroke: var(--rs-faint); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--rs-ease), stroke .2s; }
+  .tp-contents a:hover { background: var(--rs-accent-soft); }
+  .tp-contents a:hover svg { transform: translateY(3px); stroke: var(--rs-accent); }
+  .tp-contents a:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: -2px; }
+
+  /* Sheets */
+  .tp-sheet { margin-top: 20px; padding: clamp(24px, 4vw, 48px); background: #fff; border: 1px solid var(--rs-border); border-radius: calc(var(--rs-radius) + 4px); scroll-margin-top: 96px; }
+  .tp-sheet-head { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 clamp(22px, 3vw, 32px); padding-bottom: 12px; border-bottom: 1px solid var(--rs-border); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--rs-faint); }
+  .tp-sheet h2 { font-size: clamp(26px, 2.8vw, 36px) !important; margin: 0 0 10px; text-wrap: balance; }
+  .tp-sheet h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+  .tp-intro { max-width: 62ch; margin: 0 0 28px; color: var(--rs-muted); }
+  .tp-small { margin: 18px 0 0; font-size: 14px; color: var(--rs-faint); }
+  .tp-split-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 20px; margin-bottom: 10px; }
+  .tp-split-head h2 { margin: 0 !important; }
+  .tp-link { color: var(--rs-accent-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .tp-link:hover { color: var(--rs-ink); }
+
+  /* Outcomes */
+  .tp-outcomes { background: var(--rs-sand); border-color: var(--rs-sand-line); }
+  .tp-outcomes .tp-sheet-head { border-color: var(--rs-sand-line); color: #6b5d45; }
+  .tp-outcome-list { list-style: none; counter-reset: out; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); margin: 22px 0 0; padding: 0; }
+  .tp-outcome-list li { counter-increment: out; display: grid; grid-template-columns: 32px 1fr; gap: 2px 10px; padding: 18px 0; border-top: 1px solid var(--rs-sand-line); }
+  .tp-outcome-list li::before { content: counter(out); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--rs-button); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tp-outcome-list strong { font-weight: 600; }
+  .tp-outcome-list span { color: #5b5040; font-size: 15px; }
+
+  /* Preview */
+  .tp-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--rs-border-strong); border-radius: 10px; background: var(--rs-paper); }
+  .tp-toggle button { border: 0; background: transparent; border-radius: 7px; padding: 6px 14px; cursor: pointer; font-size: 14px; color: var(--rs-muted); transition: background-color .2s, color .2s; }
+  .tp-toggle button[aria-pressed=true] { background: var(--rs-button); color: #fff; }
+  .tp-toggle button:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: 1px; }
+  figure { margin: 20px 0 0; }
+  .tp-stage { padding: clamp(12px, 2.4vw, 28px); background: var(--rs-paper); border: 1px solid var(--rs-border); border-radius: var(--rs-radius); }
+  iframe { display: block; width: 100%; max-width: 100%; height: clamp(320px, 38vw, 440px); margin-inline: auto; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 18px 40px -24px #3a2a1a59, 0 1px 3px #3a2a1a14; transition: max-width .6s var(--rs-ease); }
   [data-preview="mobile"] iframe { max-width: 360px; height: 460px; }
-  figcaption { margin-top: 8px; font-size: 13px; }
-  .feature-grid { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
-  .feature-grid li, details { background: #f6f8f9; border: 1px solid var(--rs-border); border-radius: 9px; padding: 14px; }
-  details + details { margin-top: 8px; }
-  summary { cursor: pointer; }
-  .related-products { padding-bottom: 32px; }
-  .product-next { text-align: center; padding: 28px 18px; border-radius: 20px; background: #e5f4fa; }
-  .product-next .product-action { display: inline-block; }
-  @media (max-width: 720px) {
-    .product-layout { display: flex; flex-direction: column; }
-    .product-options { width: 100%; }
+  figcaption { margin-top: 12px; font-size: 13px; color: var(--rs-faint); }
+
+  /* Rules lists */
+  .tp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin-top: 22px; }
+  .tp-rules { list-style: none; margin: 0 0 28px; padding: 0; }
+  .tp-rules li { position: relative; padding: 12px 0 12px 26px; border-top: 1px solid var(--rs-border); }
+  .tp-rules li:last-child { border-bottom: 1px solid var(--rs-border); }
+  .tp-rules li::before { content: ''; position: absolute; left: 2px; top: 19px; width: 12px; height: 7px; border-left: 2px solid var(--rs-accent); border-bottom: 2px solid var(--rs-accent); transform: rotate(-45deg); }
+  .tp-rules-quiet li { color: var(--rs-muted); }
+  .tp-rules-quiet li::before { width: 8px; height: 8px; top: 20px; left: 4px; border: 1.5px solid var(--rs-faint); border-radius: 50%; transform: none; }
+  .tp-two > div > :last-child { margin-bottom: 0; }
+
+  /* Steps */
+  .tp-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; }
+  .tp-steps li { counter-increment: step; position: relative; display: grid; align-content: start; gap: 4px; padding: 20px; border: 1px solid var(--rs-border); border-radius: var(--rs-radius); background: var(--rs-paper); }
+  .tp-steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--rs-accent-ink); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .tp-steps li:not(:last-child)::after { content: ''; position: absolute; top: 50%; right: -9px; width: 6px; height: 6px; border-top: 1.5px solid var(--rs-faint); border-right: 1.5px solid var(--rs-faint); transform: translateY(-50%) rotate(45deg); }
+  .tp-steps strong { font-weight: 600; }
+  .tp-steps span { color: var(--rs-muted); font-size: 15px; }
+  .tp-callout { margin-top: 20px; padding: 18px 20px; border: 1px solid #cfdcf6; border-radius: var(--rs-radius); background: var(--rs-accent-soft); }
+  .tp-callout strong { color: var(--rs-accent-ink); font-weight: 600; }
+  .tp-callout p { margin: 4px 0 0; color: #3d4763; max-width: 70ch; }
+
+  /* Checklist */
+  .tp-checklist { list-style: none; margin: 0; padding: 0; }
+  .tp-checklist li { display: grid; grid-template-columns: 24px 1fr; gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--rs-border); }
+  .tp-checklist li:last-child { border-bottom: 1px solid var(--rs-border); }
+  .tp-checklist input { appearance: none; width: 22px; height: 22px; margin: 1px 0 0; border: 1.5px solid var(--rs-border-strong); border-radius: 6px; background: #fff; cursor: pointer; display: grid; place-items: center; transition: background-color .2s, border-color .2s; }
+  .tp-checklist input::after { content: ''; width: 9px; height: 5px; margin-top: -3px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) scale(0); transition: transform .25s var(--rs-ease); }
+  .tp-checklist input:checked { background: var(--rs-button); border-color: var(--rs-button); }
+  .tp-checklist input:checked::after { transform: rotate(-45deg) scale(1); }
+  .tp-checklist input:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: 2px; }
+  .tp-checklist label { display: grid; gap: 2px; cursor: pointer; }
+  .tp-checklist strong { font-weight: 600; transition: color .2s; }
+  .tp-checklist span { color: var(--rs-muted); font-size: 15px; }
+  .tp-checklist input:checked + label strong { color: var(--rs-faint); text-decoration: line-through; text-decoration-color: var(--rs-border-strong); }
+
+  /* Plans */
+  .tp-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .tp-plans article { display: grid; align-content: start; gap: 8px; padding: 24px; border: 1px solid var(--rs-border-strong); border-radius: var(--rs-radius); }
+  .tp-plans article:first-child { background: var(--rs-paper); }
+  .tp-plans h3 { margin: 0; font-size: 16px; }
+  .tp-price { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tp-price small { margin-left: 4px; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--rs-muted); }
+  .tp-plans p:not(.tp-price) { margin: 0 0 12px; color: var(--rs-muted); }
+  .tp-plans .button { justify-self: start; }
+
+  /* FAQ */
+  .tp-faq details { border-top: 1px solid var(--rs-border); }
+  .tp-faq details:last-child { border-bottom: 1px solid var(--rs-border); }
+  .tp-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; cursor: pointer; font-weight: 500; list-style: none; }
+  .tp-faq summary::-webkit-details-marker { display: none; }
+  .tp-faq summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 1.5px solid var(--rs-muted); border-bottom: 1.5px solid var(--rs-muted); transform: rotate(45deg) translateY(-3px); transition: transform .3s var(--rs-ease); }
+  .tp-faq details[open] summary::after { transform: rotate(225deg) translateY(-3px); }
+  .tp-faq summary:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: 2px; border-radius: 4px; }
+  .tp-faq details p { margin: 0 0 18px; color: var(--rs-muted); max-width: 65ch; }
+  .tp-faq a { color: var(--rs-accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Related + next */
+  .tp-related { margin-top: clamp(48px, 6vw, 72px); }
+  .tp-related h2 { font-size: clamp(22px, 2.2vw, 28px) !important; margin: 0 0 14px; }
+  .tp-related ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rs-border-strong); }
+  .tp-related a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 4px; border-bottom: 1px solid var(--rs-border); color: var(--rs-ink); font-weight: 500; }
+  .tp-related li:not(:last-child) a { margin-right: 24px; }
+  .tp-related svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--rs-faint); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--rs-ease), stroke .2s; }
+  .tp-related a:hover svg { transform: translateX(3px); stroke: var(--rs-accent); }
+  .tp-next { display: grid; justify-items: start; gap: 8px; margin-top: clamp(48px, 6vw, 72px); margin-bottom: clamp(56px, 8vw, 100px); padding: clamp(28px, 5vw, 56px); border-radius: calc(var(--rs-radius) + 4px); background: var(--rs-button); }
+  .tp-next h2 { margin: 0; max-width: 22ch; font-size: clamp(28px, 3.4vw, 42px) !important; color: #fff !important; text-wrap: balance; }
+  .tp-next p { margin: 0 0 14px; color: #d9cfc4 !important; font-size: 17px; }
+  .tp-next .button { background: #fff !important; color: var(--rs-ink) !important; }
+  .tp-next .button:hover { background: var(--rs-paper) !important; }
+
+  @media (max-width: 860px) {
+    .tp-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tp-contents a { border-right: 1px solid var(--rs-border) !important; border-bottom: 1px solid var(--rs-border) !important; }
+    .tp-contents a:nth-child(2n) { border-right: 0 !important; }
+    .tp-contents a:nth-last-child(-n+2) { border-bottom: 0 !important; }
+    .tp-steps { grid-template-columns: 1fr; }
+    .tp-steps li:not(:last-child)::after { top: auto; bottom: -9px; right: 50%; transform: translateX(50%) rotate(135deg); }
+    .tp-related ul { grid-template-columns: 1fr; }
+    .tp-related li:not(:last-child) a { margin-right: 0; }
+  }
+  @media (max-width: 640px) {
+    .tp-width { width: calc(100% - 28px); }
+    .tp-contents span { display: none; }
+    .tp-contents a { padding: 14px 36px 14px 16px; }
+    .tp-contents svg { top: 17px; right: 14px; }
+    .tp-outcome-list, .tp-two, .tp-plans { grid-template-columns: 1fr; }
+    .tp-sheet-head span:first-child { display: none; }
+    .tp-hero-actions .button { flex: 1 1 100%; text-align: center; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tp-contents svg, .tp-related svg, iframe, .tp-checklist input::after, .tp-faq summary::after { transition: none; }
   }
 </style>

@@ -8,17 +8,16 @@ const links = [
 ---
 <BaseLayout title="Page Not Found | Rethinksoft" description="That page could not be found." noindex={true}>
   <section class="lost container">
-    <p class="eyebrow">Error 404</p>
     <h1>We couldn't find that page</h1>
     <p>The address may have changed, or the page no longer exists. Try one of these instead.</p>
     <div class="lost-links">{links.map(link => <a href={link.href}><strong>{link.title}</strong><span>{link.text} →</span></a>)}</div>
   </section>
 </BaseLayout>
 <style>
-  .lost{max-width:760px;padding:72px 0 100px}
-  :global(.inner-theme) .lost h1{margin:10px 0 14px}
+  .lost{max-width:760px;padding:clamp(48px,8vw,110px) 0 110px}
+  :global(.inner-theme) .lost h1{margin:0 0 16px}
   :global(.inner-theme) .lost-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
-  :global(.inner-theme) .lost-links a{display:grid;gap:6px;padding:20px;background:#fff;border:1px solid #e8e1d7;border-radius:14px;color:#281f19}
-  :global(.inner-theme) .lost-links a:hover{border-color:#80aabd}
+  :global(.inner-theme) .lost-links a{display:grid;gap:6px;padding:20px;background:#fff;border:1px solid #e8e1d7;border-radius:14px;color:#281f19;transition:border-color .2s ease,transform .4s var(--rs-ease),box-shadow .4s var(--rs-ease)}
+  :global(.inner-theme) .lost-links a:hover{border-color:var(--rs-border-strong);transform:translateY(-3px);box-shadow:var(--rs-shadow-lift)}
   :global(.inner-theme) .lost-links span{color:#615e58;font-size:14px}
 </style>

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getFounderBusiness, getFounderGoals } from '../../lib/db';
+import { getFounderBusiness, getFounderGoals, getLaunchBrief } from '../../lib/db';
 
 export const prerender = false;
 
@@ -11,6 +11,7 @@ const sessionId = separator > 0 ? session.slice(0, separator) : '';
 const token = separator > 0 ? session.slice(separator + 1) : '';
 const business = sessionId === businessId ? getFounderBusiness(businessId, token) : null;
 const goals = business ? getFounderGoals(business.id) : [];
+const brief = business ? getLaunchBrief(business.id) : undefined;
 const title = business ? `${business.businessName} Founder OS | Rethinksoft` : 'Private Founder Workspace | Rethinksoft';
 const description = business ? `Private Rethinksoft Founder OS workspace for ${business.businessName}.` : 'This private founder workspace requires access from the browser that created it.';
 
@@ -65,7 +66,18 @@ const recommendation = weakest?.[0] === 'Distribution'
           </section>
 
           <section class="os-panel os-goals reveal">
-            <div class="os-panel-head"><div><p class="foundry-section-code">THIS WEEK</p><h2>Five actions.<br /><em>One outcome.</em></h2></div><span>{completed}/{goals.length} COMPLETE</span></div>
+            <div class="os-panel-head"><div><p class="foundry-section-code">YOUR LAUNCH PLAN</p><h2>Launch checklist</h2></div><span>{completed}/{goals.length} COMPLETE</span></div>
+            {brief && <div>
+              {brief.template && <p><a href={'/templates/' + brief.template}>View selected product ↗</a></p>}
+              {brief.region && <p><strong>Target region:</strong> {brief.region}</p>}
+              {brief.requirements && <p><strong>Website requirements:</strong> {brief.requirements}</p>}
+              <p><a href="https://design.rethinksoft.com/">Prepare creatives ↗</a> · <a href="https://launchvideo.in/">Plan a launch video ↗</a></p>
+              <form method="post" action="/api/checkout">
+                <input type="hidden" name="business" value={business.id} />
+                <button name="plan" value="launch">Choose Launch</button>
+                <button name="plan" value="portfolio">Choose Portfolio</button>
+              </form>
+            </div>}
             <div class="os-goal-list" data-goal-list data-business-id={business.id}>
               {goals.map((goal, index) => <label class:list={['os-goal', goal.completed && 'complete']}><input type="checkbox" data-goal-id={goal.id} checked={goal.completed} /><i>{goal.completed ? '✓' : String(index + 1).padStart(2, '0')}</i><span><small>{goal.category}</small><strong>{goal.title}</strong></span></label>)}
             </div>

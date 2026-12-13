@@ -1,16 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getOpportunity, opportunities } from '../lib/opportunities';
+import { starters } from '../lib/starters';
 
 const selected = getOpportunity(Astro.url.searchParams.get('opportunity') || '');
 const title = 'Set Up Your Software Business | Rethinksoft';
 const description = 'Choose your software, add your brand and business details, then prepare your Rethinksoft launch.';
-const categories = [...new Set(opportunities.map((item) => item.category))].sort();
+const template = starters.find(item => item.slug === (Astro.url.searchParams.get('template') || selected?.slug));
+const brief = (Astro.url.searchParams.get('brief') || '').slice(0, 800);
+const selectedCategory = selected?.category ?? template?.category;
+const categories = [...new Set([...opportunities.map(item => item.category), ...starters.map(item => item.category), 'Other'])].sort();
 ---
 <BaseLayout {title} {description} pageClass="hub-page pivot-page start-page">
   <section class="pivot-hero compact rs-page-head">
     <div class="container">
-      <p class="eyebrow">Set up your business</p>
       <h1>Make the software <em>your business</em></h1>
       <p>Pick a product, tell us about your brand, and we prepare everything you need to launch. No coding needed.</p>
     </div>
@@ -18,33 +21,36 @@ const categories = [...new Set(opportunities.map((item) => item.category))].sort
 
   <section class="start-shell container">
     <aside class="start-aside reveal">
-      <p class="foundry-section-code">WHAT YOU GET</p>
-      <ol>
-        <li><span>01</span><div><strong>Your software</strong><p>A ready-to-launch product selected for your target customer.</p></div></li>
-        <li><span>02</span><div><strong>Your brand</strong><p>Your business name, positioning, price, colors, and domain.</p></div></li>
-        <li><span>03</span><div><strong>Managed technology</strong><p>Hosting, maintenance, updates, monitoring, and security.</p></div></li>
-        <li><span>04</span><div><strong>Launch plan</strong><p>A clear path to connect payments, publish, and find customers.</p></div></li>
-      </ol>
+      <h2>What you get</h2>
+      <ul>
+        <li><strong>Your software</strong><p>A ready-to-launch product selected for your target customer.</p></li>
+        <li><strong>Your brand</strong><p>Your business name, positioning, price, colors, and domain.</p></li>
+        <li><strong>Managed technology</strong><p>Hosting, maintenance, updates, monitoring, and security.</p></li>
+        <li><strong>Launch plan</strong><p>A clear path to connect payments, publish, and find customers.</p></li>
+      </ul>
       <p class="start-privacy">Your workspace is private to this browser. No public profile is created.</p>
     </aside>
 
     <form class="founder-start-form reveal" data-founder-start-form>
+      {template && <input type="hidden" name="template" value={template.slug} />}
       <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" />
-      <div class="form-section-head"><span>01</span><div><p>THE FOUNDER</p><h2>Who is building?</h2></div></div>
+      <div class="form-section-head"><h2>Who is building?</h2></div>
       <div class="form-grid two">
-        <label>Your name<input name="founderName" autocomplete="name" required placeholder="Jinank Thakker" /></label>
+        <label>Your name<input name="founderName" autocomplete="name" required placeholder="Full name" /></label>
         <label>Work email<input name="email" type="email" autocomplete="email" required placeholder="founder@company.com" /></label>
       </div>
 
-      <div class="form-section-head"><span>02</span><div><p>THE BUSINESS</p><h2>What are you starting?</h2></div></div>
+      <div class="form-section-head"><h2>What are you starting?</h2></div>
       <div class="form-grid two">
-        <label>Business or working name<input name="businessName" required maxlength="100" value={selected?.name || ''} placeholder="CareerForge AI" /></label>
-        <label>Category<select name="category" required><option value="">Choose a market</option>{categories.map((category) => <option selected={selected?.category === category}>{category}</option>)}</select></label>
+        <label>Business or working name<input name="businessName" required maxlength="100" value={template?.name || ''} placeholder="CareerForge AI" /></label>
+        <label>Category<select name="category" required><option value="">Choose a market</option>{categories.map((category) => <option selected={selectedCategory === category}>{category}</option>)}</select></label>
       </div>
-      <label>Product and problem<textarea name="idea" required minlength="20" maxlength="800" rows="4" placeholder="We help recruiting teams run structured candidate interviews and create consistent scorecards.">{selected ? `${selected.summary} Built for ${selected.audience.toLowerCase()}.` : ''}</textarea></label>
+      <label>Product and problem<textarea name="idea" required minlength="20" maxlength="800" rows="4" placeholder="Describe who the product helps and what it should do.">{brief || (selected?.summary ?? (template ? `I want to launch ${template.name} with ${template.sections.join(', ')}.` : ''))}</textarea></label>
       <label>Specific target customer<input name="targetCustomer" required maxlength="200" value={selected?.audience || ''} placeholder="Recruiting agencies with 5 to 30 employees" /></label>
+      <label>Target region <span>optional</span><input name="region" maxlength="120" placeholder="For example, local cricket leagues in Mumbai" /></label>
+      <label>Website requirements <span>optional</span><textarea name="requirements" maxlength="1200" rows="4" placeholder="Key features, integrations, branding, and launch timeline"></textarea></label>
 
-      <div class="form-section-head"><span>03</span><div><p>THE BASELINE</p><h2>Where are you now?</h2></div></div>
+      <div class="form-section-head"><h2>Where are you now?</h2></div>
       <div class="form-grid two">
         <label>Current stage<select name="stage" required><option value="idea">I have an idea</option><option value="validating">Validating demand</option><option value="building">Building the product</option><option value="launched">Product is live</option><option value="growing">Already has customers</option></select></label>
         <label>Live website <span>optional</span><input name="websiteUrl" type="url" placeholder="https://yourproduct.com" /></label>
@@ -53,7 +59,32 @@ const categories = [...new Set(opportunities.map((item) => item.category))].sort
       </div>
       <label>One outcome for the next 30 days<input name="primaryGoal" required minlength="10" maxlength="240" value={selected ? 'Interview 10 target customers and convert the first 3 paying customers.' : ''} placeholder="Convert three design partners into paying customers" /></label>
 
-      <div class="start-submit"><button class="foundry-primary" type="submit">CREATE MY FOUNDER OS <span>↗</span></button><p data-founder-form-note aria-live="polite">Takes about three minutes. No payment or application required.</p></div>
+      <div class="start-submit"><button class="foundry-primary" type="submit">Create my launch plan</button><p data-founder-form-note aria-live="polite">No payment required to create your plan.</p></div>
     </form>
   </section>
 </BaseLayout>
+<style>
+  :global(.inner-theme) .start-shell { grid-template-columns: 300px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding: 8px 0 clamp(80px, 10vw, 130px); }
+  :global(.inner-theme) .start-aside { top: 92px; padding: 28px; background: var(--rs-sand); border-color: var(--rs-sand-line); box-shadow: none; }
+  :global(.inner-theme) .start-aside h2 { margin: 0 0 8px; font-size: 26px; }
+  :global(.inner-theme) .start-aside ul { margin: 0; padding: 0; list-style: none; }
+  :global(.inner-theme) .start-aside li { padding: 16px 0; border-bottom: 1px solid var(--rs-sand-line); }
+  :global(.inner-theme) .start-aside li:last-child { border-bottom: 0; }
+  :global(.inner-theme) .start-aside strong { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+  :global(.inner-theme) .start-aside li p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #5e5446; }
+  :global(.inner-theme) .start-privacy { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--rs-sand-line); font-size: 13px !important; line-height: 1.5; color: #6b604f !important; }
+  :global(.inner-theme) .founder-start-form { padding: clamp(24px, 4vw, 48px); border-radius: 20px; }
+  :global(.inner-theme) .form-section-head { margin: 0 0 22px; }
+  :global(.inner-theme) .form-section-head:not(:first-of-type) { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rs-border); }
+  :global(.inner-theme) .form-section-head h2 { margin: 0; font-size: clamp(24px, 2.6vw, 32px); }
+  :global(.inner-theme) .founder-start-form > label, :global(.inner-theme) .form-grid label { gap: 8px; font-size: 14px !important; letter-spacing: 0; color: var(--rs-ink); }
+  :global(.inner-theme) .founder-start-form :is(input, select) { height: 48px; padding: 0 14px; background: #fff; }
+  :global(.inner-theme) .founder-start-form textarea { padding: 12px 14px; background: #fff; }
+  :global(.inner-theme) .input-prefix > span { top: 50%; transform: translateY(-50%); color: var(--rs-faint) !important; }
+  :global(.inner-theme) .start-submit { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--rs-border); }
+  :global(.inner-theme) .start-submit p { font-size: 14px; color: var(--rs-faint); }
+  @media (max-width: 900px) {
+    :global(.inner-theme) .start-shell { grid-template-columns: minmax(0, 1fr); }
+    :global(.inner-theme) .start-aside { position: static; }
+  }
+</style>

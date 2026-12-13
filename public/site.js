@@ -193,13 +193,13 @@
     const button = waitlist.querySelector('button');
     const note = document.querySelector('#waitlist-note');
     const original = button.textContent;
-    button.disabled = true; button.textContent = 'TRANSMITTING…';
+    button.disabled = true; button.textContent = 'Sending…';
     try {
       const response = await fetch('/api/waitlist', { method: 'POST', body: new FormData(waitlist) });
       const data = await response.json();
       note.textContent = data.message || data.error;
       if (response.ok) waitlist.reset();
-    } catch { note.textContent = 'SIGNAL LOST. TRY AGAIN.'; }
+    } catch { note.textContent = 'Couldn’t send. Check your connection and try again.'; }
     finally { button.disabled = false; button.textContent = original; }
   });
 
@@ -210,12 +210,12 @@
     const note = form.querySelector('[data-founder-form-note]');
     const original = button.innerHTML;
     button.disabled = true;
-    button.textContent = 'CREATING YOUR FOUNDER OS...';
+    button.textContent = 'Creating your launch plan…';
     try {
       const response = await fetch('/api/founder/start', { method: 'POST', body: new FormData(form) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not create the workspace.');
-      note.textContent = `RETHINK SCORE ${data.score}. OPENING YOUR PRIVATE WORKSPACE...`;
+      note.textContent = `Rethink score ${data.score}. Opening your private workspace…`;
       window.location.assign(data.redirect);
     } catch (error) {
       note.textContent = error.message || 'Could not create the workspace. Try again.';
@@ -240,7 +240,7 @@
       if (!response.ok) throw new Error(data.error || 'Progress could not be saved.');
       row.classList.toggle('complete', checkbox.checked);
       marker.textContent = checkbox.checked ? '✓' : String(position).padStart(2, '0');
-      note.textContent = checkbox.checked ? 'ACTION COMPLETE. KEEP THE EVIDENCE.' : 'ACTION REOPENED.';
+      note.textContent = checkbox.checked ? 'Action complete. Keep the evidence.' : 'Action reopened.';
     } catch (error) {
       checkbox.checked = !checkbox.checked;
       note.textContent = error.message || 'Progress could not be saved.';
@@ -255,13 +255,13 @@
     const button = form.querySelector('button');
     const note = form.querySelector('.form-note');
     const original = button.textContent;
-    button.disabled = true; button.textContent = 'SUBMITTING...';
+    button.disabled = true; button.textContent = 'Submitting…';
     try {
       const response = await fetch('/api/submit-product', { method: 'POST', body: new FormData(form) });
       const data = await response.json();
       note.textContent = data.message || data.error;
       if (response.ok) form.reset();
-    } catch { note.textContent = 'COULD NOT SUBMIT. TRY AGAIN.'; }
+    } catch { note.textContent = 'Couldn’t submit. Check your connection and try again.'; }
     finally { button.disabled = false; button.textContent = original; }
   });
 
@@ -271,13 +271,13 @@
     const button = form.querySelector('button');
     const note = form.querySelector('.form-note');
     const original = button.textContent;
-    button.disabled = true; button.textContent = 'LISTING PRODUCT...';
+    button.disabled = true; button.textContent = 'Listing your product…';
     try {
       const response = await fetch('/api/community-products', { method: 'POST', body: new FormData(form) });
       const data = await response.json();
       note.textContent = data.message || data.error;
       if (response.ok) window.location.assign('/showcase?submitted=1#community-products');
-    } catch { note.textContent = 'COULD NOT LIST THE PRODUCT. TRY AGAIN.'; }
+    } catch { note.textContent = 'Couldn’t list the product. Check your connection and try again.'; }
     finally { button.disabled = false; button.textContent = original; }
   });
 
@@ -300,8 +300,8 @@
     const original = button.textContent;
     try {
       await navigator.clipboard.writeText(agentPrefixes[button.dataset.agent] + button.dataset.prompt);
-      button.textContent = '✓ COPIED TO CLIPBOARD'; button.classList.add('copied');
-    } catch { button.textContent = 'COPY FAILED. SELECT PROMPT'; }
+      button.textContent = 'Copied to clipboard'; button.classList.add('copied');
+    } catch { button.textContent = 'Copy failed. Select the prompt above.'; }
     setTimeout(() => { button.textContent = original; button.classList.remove('copied'); }, 1800);
   }));
 
