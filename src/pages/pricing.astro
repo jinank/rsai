@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PricingCards from '../components/PricingCards.astro';
+const checkout = Astro.url.searchParams.get('checkout');
+---
+<BaseLayout title="Pricing | Rethinksoft" description="Start free in the studio, or pick a managed plan for your software business." crumbs={[{ label: 'Pricing' }]}>
+  {checkout && <p class="cap-pricing-note" role="status" style="text-align:center;padding-top:24px">{checkout === 'cancelled' ? 'Checkout cancelled.' : 'Checkout is currently unavailable. Please try again later.'}</p>}
+  <PricingCards heading="Start free. Pay when you launch." id="pricing" />
+</BaseLayout>

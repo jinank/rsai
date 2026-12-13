@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CapabilityGrid from './CapabilityGrid.astro';
+import PricingCards from './PricingCards.astro';
+import { getCapability } from '../lib/capabilities';
+import { starters } from '../lib/starters';
+import '../styles/create.css';
+
+interface Props { slug: string }
+const cap = getCapability(Astro.props.slug)!;
+const templates = cap.slug === 'websites' ? starters.filter(item => item.category === 'Websites') : [];
+const title = `${cap.label} | Rethinksoft`;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: cap.faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+<BaseLayout {title} description={cap.lede} {jsonLd} crumbs={[{ label: 'Create', href: '/create' }, { label: cap.label }]} pageClass="cap-page">
+  <div class="cap">
+    <section class="cap-hero">
+      <h1>{cap.title}</h1>
+      <p class="cap-lede">{cap.lede}</p>
+      <form class="cap-prompt" method="get" action="/start">
+        <input type="hidden" name="make" value={cap.slug} />
+        <label class="sr-only" for="cap-brief">Describe what you want to make</label>
+        <textarea id="cap-brief" name="brief" rows="3" maxlength="800" placeholder={cap.placeholder} data-brief></textarea>
+        <button type="submit" aria-label="Continue with this brief">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </form>
+      <CapabilityGrid current={cap.slug} />
+    </section>
+
+    <section class="cap-section cap-ideas" aria-labelledby="ideas-heading">
+      <div class="cap-section-head">
+        <h2 id="ideas-heading">{templates.length ? 'Start from a template' : 'Start from an idea'}</h2>
+        <p>{templates.length ? 'Each starter opens in the studio, ready for your brand.' : 'Pick one to fill in the brief above, then make it your own.'}</p>
+      </div>
+      {templates.length ? (
+        <div class="cap-templates">
+          {templates.map(item => (
+            <a href={`/templates/${item.slug}`}>
+              <span class="cap-thumb" aria-hidden="true"><b>{item.headline}</b>{item.sections.map(section => <i>{section}</i>)}</span>
+              <strong>{item.name}</strong>
+              <span>{item.sections.join(' · ')}</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <ul class="cap-idea-list">
+          {cap.ideas.map(idea => (
+            <li><button type="button" data-idea={`${idea.title}: ${idea.text}`}>
+              <strong>{idea.title}</strong><span>{idea.text}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m-8 0h8v8" /></svg>
+            </button></li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="cap-section cap-steps" aria-labelledby="steps-heading">
+      <h2 id="steps-heading">How it works</h2>
+      <ol>{cap.steps.map(step => <li>{step}</li>)}</ol>
+      <a class="cap-cta" href={cap.cta.href}>{cap.cta.label}</a>
+    </section>
+
+    <section class="cap-section cap-features" aria-labelledby="features-heading">
+      <h2 id="features-heading">What you get</h2>
+      <dl>
+        {cap.features.map(feature => <div><dt>{feature.title}</dt><dd>{feature.text}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="cap-section cap-faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Questions</h2>
+      {cap.faqs.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      <p class="cap-faq-more">Questions about plans? <a href="#plans">See pricing</a></p>
+    </section>
+
+    <PricingCards heading="Pick a plan when you are ready" />
+  </div>
+</BaseLayout>
+<script>
+  const brief = document.querySelector<HTMLTextAreaElement>('[data-brief]');
+  document.querySelectorAll<HTMLButtonElement>('[data-idea]').forEach(button => button.addEventListener('click', () => {
+    if (!brief) return;
+    brief.value = button.dataset.idea!;
+    brief.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    brief.focus({ preventScroll: true });
+  }));
+</script>

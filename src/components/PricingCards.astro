@@ -1,0 +1,86 @@
+---
+import '../styles/create.css';
+
+interface Props { heading?: string; id?: string }
+const { heading = 'One plan for every stage', id = 'plans' } = Astro.props;
+
+// Real Rethinksoft plans. Paid plans are billed yearly through /api/checkout.
+const plans = [
+  {
+    key: 'studio', name: 'Studio', tagline: 'Build and export your own site', band: 'Free forever', band2: 'No card needed',
+    yearly: 0, cta: 'Open the studio', href: '/studio',
+    perks: ['Every website starter', 'Live preview while you edit', 'Download the HTML'],
+    features: ['Template marketplace', 'Brand and section editor', 'Use it as often as you like'],
+  },
+  {
+    key: 'launch', name: 'Launch', tagline: 'One software business, fully managed', band: 'Hosting included', band2: 'Billed yearly',
+    yearly: 499, cta: 'Start with one',
+    perks: ['Your brand and your domain', 'Managed hosting and updates', 'Stripe Connect setup'],
+    features: ['1 software business', 'Self-service launch guide', 'Keep 100% of customer revenue'],
+  },
+  {
+    key: 'portfolio', name: 'Portfolio', tagline: 'Run more products with hands-on help', band: 'Up to 3 businesses', band2: 'Billed yearly',
+    yearly: 999, cta: 'Build your portfolio', popular: true,
+    perks: ['Everything in Launch', 'Priority support', 'Guided launch assistance'],
+    features: ['Up to 3 software businesses', 'Growth tools included', 'Keep 100% of customer revenue'],
+  },
+];
+const monthly = (yearly: number) => (yearly / 12).toFixed(2).replace(/\.00$/, '');
+const perkIcons = [
+  'M4 12.5 9 17 20 6',
+  'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
+  'M4 7h16v10H4zM4 11h16',
+];
+---
+<section class="cap-pricing" id={id} aria-labelledby={`${id}-heading`} data-pricing>
+  <h2 id={`${id}-heading`}>{heading}</h2>
+  <div class="cap-billing" role="group" aria-label="Show prices">
+    <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
+    <button type="button" data-billing="yearly" aria-pressed="true">Yearly</button>
+  </div>
+  <div class="cap-plans">
+    {plans.map(plan => (
+      <article class:list={['cap-plan', { popular: plan.popular }]}>
+        <p class="cap-band"><span>{plan.band}</span><span>{plan.band2}</span></p>
+        <div class="cap-plan-body">
+          <header>
+            <h3>{plan.name}</h3>
+            {plan.popular && <span class="cap-pill">Most popular</span>}
+          </header>
+          <p class="cap-tagline">{plan.tagline}</p>
+          <p class="cap-price">
+            <sup>$</sup>
+            <strong data-yearly={plan.yearly} data-monthly={monthly(plan.yearly)}>{plan.yearly}</strong>
+            <span data-unit>{plan.yearly ? '/year' : 'forever'}</span>
+          </p>
+          {plan.href
+            ? <a class="cap-buy" href={plan.href}>{plan.cta}</a>
+            : <form method="post" action="/api/checkout"><button class="cap-buy" name="plan" value={plan.key}>{plan.cta}</button></form>}
+          <ul class="cap-perks">
+            {plan.perks.map((perk, index) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={perkIcons[index]} /></svg>{perk}</li>)}
+          </ul>
+          <ul class="cap-checks">
+            {plan.features.map(feature => <li>{feature}</li>)}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="cap-pricing-note">Monthly prices are what a yearly plan works out to each month. <a href="/faq">Questions about plans?</a></p>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pricing]').forEach(section => {
+    const buttons = section.querySelectorAll<HTMLButtonElement>('[data-billing]');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const monthly = button.dataset.billing === 'monthly';
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      section.querySelectorAll<HTMLElement>('.cap-price').forEach(price => {
+        const amount = price.querySelector<HTMLElement>('strong')!;
+        const unit = price.querySelector<HTMLElement>('[data-unit]')!;
+        const free = amount.dataset.yearly === '0';
+        amount.textContent = monthly ? amount.dataset.monthly! : amount.dataset.yearly!;
+        unit.textContent = free ? 'forever' : monthly ? '/month' : '/year';
+      });
+    }));
+  });
+</script>

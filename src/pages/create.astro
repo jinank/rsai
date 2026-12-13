@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CapabilityGrid from '../components/CapabilityGrid.astro';
+import { capabilities } from '../lib/capabilities';
+import '../styles/create.css';
+---
+<BaseLayout title="Create | Rethinksoft" description="Websites, slides, videos, apps and more, made for your business." crumbs={[{ label: 'Create' }]}>
+  <div class="cap">
+    <section class="cap-hero">
+      <h1>What do you want to make?</h1>
+      <p class="cap-lede">Pick what you need. Each one starts with a short brief, and you keep everything you make.</p>
+      <CapabilityGrid />
+    </section>
+    <section class="cap-section cap-features" aria-labelledby="all-heading">
+      <h2 id="all-heading">Everything in one place</h2>
+      <dl>{capabilities.map(item => <div><dt><a href={`/${item.slug}`}>{item.label}</a></dt><dd>{item.lede}</dd></div>)}</dl>
+    </section>
+  </div>
+</BaseLayout>

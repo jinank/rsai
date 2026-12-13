@@ -1,0 +1,15 @@
+---
+import { capabilities } from '../lib/capabilities';
+import '../styles/create.css';
+
+interface Props { current?: string }
+const { current } = Astro.props;
+---
+<nav class="cap-grid" aria-label="What you can make">
+  {capabilities.map(item => (
+    <a href={`/${item.slug}`} aria-current={item.slug === current ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+      <span>{item.label}</span>
+    </a>
+  ))}
+</nav>
