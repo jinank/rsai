@@ -1,0 +1,1 @@
+export default {devIndicators:false,serverExternalPackages:['@electric-sql/pglite','postgres'],outputFileTracingRoot:process.cwd(),async headers(){return [{source:'/:path*',headers:[{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Frame-Options',value:'DENY'}]}]}}

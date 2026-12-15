@@ -1,0 +1,1 @@
+First validate signup through download. Next measure provider costs across five niches, then add Stripe test billing and scheduled series with unique occurrence keys. Require approval before YouTube integration.

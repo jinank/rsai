@@ -1,0 +1,1 @@
+At $39 less $10.50 generation, $1 overhead and $1.431 processing, contribution is $26.069 per month. These are assumptions. Divide all attempt costs by successful exports before setting allowances. Local provider fees are zero. Compute cost remains unknown.

@@ -58,6 +58,8 @@ const jsonLd = {
       )}
     </section>
 
+    <slot />
+
     <section class="cap-section cap-steps" aria-labelledby="steps-heading">
       <h2 id="steps-heading">How it works</h2>
       <ol>{cap.steps.map(step => <li>{step}</li>)}</ol>

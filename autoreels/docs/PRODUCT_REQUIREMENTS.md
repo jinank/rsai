@@ -1,0 +1,1 @@
+A creator opens a private workspace, scripts a three-scene fictional short, selects a look and narrator, reviews progress and downloads a vertical film. Activation requires playback. Recurring channels and explicit review precede any distribution.

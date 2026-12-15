@@ -1,0 +1,1 @@
+GET /api returns authenticated spaces, balances and jobs. GET /api?id=UUID returns private MP4 after completion. POST /api accepts same-origin JSON actions signup, login, logout, space and render. Render requires a stable request UUID. Invalid input returns 400 and missing sessions return 401.

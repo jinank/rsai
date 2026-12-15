@@ -1,0 +1,213 @@
+---
+// "Sites that don't look AI-made": the five-part kit shown on /agent-skills.
+// Picks credited to Anushk's free guide (claude-website-skills.vercel.app); all wording is ours.
+
+type Tool = { name: string; by?: string; what: string; install?: string; href: string };
+type Role = { role: string; why: string; pick: Tool; others: Tool[] };
+
+const roles: Role[] = [
+  {
+    role: 'Design skill',
+    why: 'Gives Claude a point of view before it writes a line of code.',
+    pick: {
+      name: 'Hallmark', by: 'Nutlope',
+      what: 'Comes with fifty ready-made looks and suggests the three that suit your brief. It builds the top of the page first, tests the layout at eight screen widths and uses credited photos. Run /hallmark redesign to restyle a site you already have.',
+      install: 'npx skills add nutlope/hallmark -g', href: 'https://github.com/Nutlope/hallmark',
+    },
+    others: [
+      { name: 'Frontend Design', by: 'Anthropic', what: 'Settles fonts, colours and layout before building.', install: 'npx skills add anthropics/skills --skill frontend-design', href: 'https://github.com/anthropics/skills' },
+      { name: 'Taste', by: 'Leonxlnx', what: 'Real photos, a few strong animations and a phone check.', install: 'npx skills add Leonxlnx/taste-skill', href: 'https://github.com/Leonxlnx/taste-skill' },
+      { name: 'UI UX Pro Max', by: 'Next Level Builder', what: 'A big library of styles, palettes and font pairs to choose from.', install: 'npx skills add nextlevelbuilder/ui-ux-pro-max-skill', href: 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill' },
+      { name: 'Superdesign', by: 'Superdesign', what: 'Takes a plain page and gives it more character.', install: 'npx skills add superdesigndev/superdesign-skill', href: 'https://github.com/superdesigndev/superdesign-skill' },
+    ],
+  },
+  {
+    role: 'Animation skill',
+    why: 'Adds the motion that makes a site feel expensive, without overdoing it.',
+    pick: {
+      name: 'genjutsu', by: 'AThevon',
+      what: 'Has three modes (cast, paint and bunshin). It tells you what will move and why, then waits for your go-ahead before touching the code.',
+      install: 'npx skills add https://genjutsu.athevon.dev -g', href: 'https://github.com/AThevon/genjutsu',
+    },
+    others: [
+      { name: 'GSAP skills', by: 'GreenSock', what: 'Scroll-triggered text and pinned sections.', install: 'npx skills add greensock/gsap-skills', href: 'https://github.com/greensock/gsap-skills' },
+      { name: 'Smooth motion', by: 'Emil Kowalski', what: 'Small, smooth movement, and knowing when to leave things still.', install: 'npx skills add emilkowalski/skills', href: 'https://github.com/emilkowalski/skills' },
+      { name: 'Three.js skills', by: 'CloudAI-X', what: 'Real 3D, such as objects that follow the cursor.', install: 'npx skills add cloudai-x/threejs-skills', href: 'https://github.com/cloudai-x/threejs-skills' },
+    ],
+  },
+  {
+    role: 'Component library',
+    why: 'Drop in a finished hero or background instead of asking Claude to invent one.',
+    pick: {
+      name: 'ThreeUI', by: 'Meng To',
+      what: '3D and WebGL pieces you can copy, from single hero sections to whole templates. Some are free and some are paid.',
+      href: 'https://threeui.com',
+    },
+    others: [
+      { name: 'React Bits', what: 'Free, open-source animated components with the code alongside.', href: 'https://reactbits.dev' },
+      { name: '21st.dev', what: 'More than 12,000 React and Tailwind components and templates.', href: 'https://21st.dev' },
+    ],
+  },
+  {
+    role: 'Reference library',
+    why: 'Claude copies a feeling far better than it invents one, so start with a site you like.',
+    pick: {
+      name: 'Details.so',
+      what: 'Over 3,700 examples from live sites, sorted by page part and added to every week. Joining is free and a paid plan opens the full library.',
+      href: 'https://details.so',
+    },
+    others: [],
+  },
+  {
+    role: 'Reviewer',
+    why: 'A last pass that catches the patterns that give AI-made pages away.',
+    pick: {
+      name: 'unslop-anything', by: 'erkamyaman',
+      what: 'Scores a site out of 24, points out what looks machine-made, fixes it and shows you before and after. Pages that already look good are left alone. Ask it to "review my site" for a score only, or to "treat the home page" to apply fixes.',
+      install: 'npx unslop-anything', href: 'https://github.com/erkamyaman/unslop-anything',
+    },
+    others: [
+      { name: 'Impeccable', by: 'Paul Bakaus', what: 'Knows dozens of AI-look patterns and takes one-word asks like "bolder".', install: 'npx skills add pbakaus/impeccable', href: 'https://github.com/pbakaus/impeccable' },
+    ],
+  },
+];
+
+const workflow = [
+  ['Choose a reference', 'Find a site on Details.so, or anywhere, whose feel you want.'],
+  ['Install the skills', 'Paste the GitHub links into Claude Code and ask it to install them, then restart it.'],
+  ['Plan the design', 'Ask for three looks that match your reference and pick one before any code is written.'],
+  ['Borrow a hero', 'Take a hero or background from a component library and give Claude the link.'],
+  ['Add one moving moment', 'Use the animation skill for a single effect, not ten.'],
+  ['Review and check on a phone', 'Run the reviewer, fix what it flags, then open the site on your phone.'],
+];
+
+const rules = [
+  ['One moving moment per page', 'A single well-made effect reads as craft. Several read as a template.'],
+  ['Keep the look, not the content', 'Tell Claude to match the reference’s style but use your own words and pictures.'],
+  ['Plan before code', 'A good design skill shows you the plan first. If it jumps straight to code, stop it.'],
+  ['You don’t need exact names', 'Describe what you want and Claude picks the matching skill.'],
+  ['Add one piece at a time', 'Install in this order: reference, design, library, animation, reviewer. If something breaks, you know which step did it.'],
+];
+
+const copyIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>';
+---
+<section class="cap-section ws-stack" id="website-skills" aria-labelledby="ws-heading">
+  <div class="cap-section-head">
+    <h2 id="ws-heading">Skills for sites that don’t look AI-made</h2>
+    <p>Five kinds of tool, each with a top pick and a few alternatives. All of the skills are free to install in Claude Code.</p>
+  </div>
+
+  <ol class="ws-roles">
+    {roles.map((item, index) => (
+      <li class="ws-role">
+        <div class="ws-role-head">
+          <span class="ws-num">{index + 1}</span>
+          <div><h3>{item.role}</h3><p>{item.why}</p></div>
+        </div>
+        <article class="ws-pick">
+          <div class="ws-pick-title">
+            <a href={item.pick.href} target="_blank" rel="noopener">{item.pick.name}</a>
+            {item.pick.by && <span>by {item.pick.by}</span>}
+            <em>Top pick</em>
+          </div>
+          <p>{item.pick.what}</p>
+          {item.pick.install && (
+            <div class="ws-cmd"><code>{item.pick.install}</code><button type="button" data-copy={item.pick.install} aria-label={`Copy install command for ${item.pick.name}`} set:html={copyIcon} /></div>
+          )}
+        </article>
+        {item.others.length > 0 && (
+          <div class="ws-others">
+            <p class="ws-others-label">Also good</p>
+            <ul>
+              {item.others.map(tool => (
+                <li>
+                  <div><a href={tool.href} target="_blank" rel="noopener">{tool.name}</a>{tool.by && <span> · {tool.by}</span>}</div>
+                  <p>{tool.what}</p>
+                  {tool.install && <div class="ws-cmd ws-cmd-sm"><code>{tool.install}</code><button type="button" data-copy={tool.install} aria-label={`Copy install command for ${tool.name}`} set:html={copyIcon} /></div>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="cap-section ws-flow" aria-labelledby="ws-flow-heading">
+  <h2 id="ws-flow-heading">From blank page to finished site</h2>
+  <ol>{workflow.map(([head, text]) => <li><strong>{head}</strong><span>{text}</span></li>)}</ol>
+</section>
+
+<section class="cap-section ws-rules" aria-labelledby="ws-rules-heading">
+  <h2 id="ws-rules-heading">Rules of thumb</h2>
+  <dl>{rules.map(([head, text]) => <div><dt>{head}</dt><dd>{text}</dd></div>)}</dl>
+  <aside class="ws-more">
+    <p>Want install order, real examples and a starter prompt in one place? Our <a href="/tools/claude-website-skills">Claude website skills guide</a> covers it for $5.</p>
+    <p class="ws-credit">Tool picks adapted from <a href="https://claude-website-skills.vercel.app/" target="_blank" rel="noopener">Anushk’s free guide</a>. Prices and features change, so check each tool’s page before you rely on it.</p>
+  </aside>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.ws-cmd [data-copy]').forEach(button => button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy!);
+      button.classList.add('is-copied');
+      setTimeout(() => button.classList.remove('is-copied'), 1400);
+    } catch { /* clipboard blocked: the command stays selectable */ }
+  }));
+</script>
+
+<style is:global>
+  .ws-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .ws-role { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr); gap: 20px 56px; padding: 36px 0; border-top: 1px solid var(--cap-line); }
+  .ws-role-head { display: flex; gap: 16px; align-items: start; }
+  .ws-num { font: 300 28px/1 Inter, system-ui, sans-serif; color: var(--cap-accent); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+  .inner-theme > main .ws-role h3 { margin: 0; font: 400 26px/1.15 Inter, system-ui, sans-serif; letter-spacing: -.03em; color: var(--cap-ink); }
+  .inner-theme > main .ws-role-head p { margin: 8px 0 0; color: var(--cap-muted); line-height: 1.55; max-width: 34ch; }
+  .ws-pick { grid-column: 2; padding: 24px; border-radius: 16px; background: #f3e8cf; }
+  .ws-pick-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .inner-theme > main .ws-pick-title a { font: 600 20px Inter, sans-serif; letter-spacing: -.01em; color: var(--cap-ink); text-decoration: underline; text-decoration-color: #26577055; text-underline-offset: 4px; }
+  .ws-pick-title span { color: var(--cap-muted); font-size: 14px; }
+  .ws-pick-title em { margin-left: auto; font-style: normal; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #261c16; color: #fff; }
+  .inner-theme > main .ws-pick > p { margin: 12px 0 0; line-height: 1.6; color: var(--cap-ink); }
+  .ws-cmd { margin-top: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--cap-line); }
+  .ws-cmd code { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cap-ink); background: none; padding: 0; }
+  .inner-theme > main .ws-cmd button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--cap-muted); cursor: pointer; }
+  .inner-theme > main .ws-cmd button:hover { background: #f4efe7; color: var(--cap-ink); }
+  .inner-theme > main .ws-cmd button.is-copied { color: #3659ab; }
+  .ws-cmd button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ws-cmd-sm { margin-top: 8px; }
+  .ws-others { grid-column: 2; }
+  .inner-theme > main .ws-others-label { margin: 4px 0 10px; font-size: 14px; color: var(--cap-muted); }
+  .ws-others ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ws-others li { padding: 16px; border-radius: 12px; border: 1px solid var(--cap-line); background: #fff; }
+  .inner-theme > main .ws-others li a { font-weight: 600; color: var(--cap-ink); }
+  .ws-others li span { color: var(--cap-muted); font-size: 14px; }
+  .inner-theme > main .ws-others li p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--cap-muted); }
+
+  .ws-flow ol { list-style: none; margin: 32px 0 0; padding: 0; counter-reset: wsstep; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+  .ws-flow li { counter-increment: wsstep; display: grid; align-content: start; gap: 6px; padding: 22px 0; border-top: 1px solid var(--cap-line); }
+  .ws-flow li::before { content: counter(wsstep); font: 300 28px Inter, system-ui, sans-serif; color: var(--cap-accent); }
+  .ws-flow li strong { font: 600 18px Inter, sans-serif; color: var(--cap-ink); }
+  .ws-flow li span { color: var(--cap-muted); line-height: 1.55; }
+
+  .ws-rules dl { margin: 32px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
+  .ws-rules dl > div { padding: 24px 0; border-top: 1px solid var(--cap-line); }
+  .ws-rules dt { font: 400 22px/1.2 Inter, system-ui, sans-serif; letter-spacing: -.02em; color: var(--cap-ink); }
+  .ws-rules dd { margin: 8px 0 0; color: var(--cap-muted); line-height: 1.6; max-width: 48ch; }
+  .ws-more { margin-top: 36px; padding: 24px; border-radius: 16px; background: #f3e8cf; }
+  .inner-theme > main .ws-more p { margin: 0; line-height: 1.6; }
+  .inner-theme > main .ws-more a { color: #3659ab; }
+  .inner-theme > main .ws-more .ws-credit { margin-top: 10px; font-size: 14px; color: var(--cap-muted); }
+
+  @media (max-width: 900px) {
+    .ws-role { grid-template-columns: 1fr; }
+    .ws-pick, .ws-others { grid-column: 1; }
+    .ws-flow ol { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .ws-others ul, .ws-flow ol, .ws-rules dl { grid-template-columns: 1fr; }
+    .ws-pick-title em { margin-left: 0; }
+  }
+</style>

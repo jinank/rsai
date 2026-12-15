@@ -1,0 +1,1 @@
+Users own spaces. Sessions contain expiring token digests. Jobs belong to one space and store a JSON manifest and attempt state. Ledger balance is the sum of signed entries per space. Reserve on enqueue, settle on validation or release on terminal failure.
