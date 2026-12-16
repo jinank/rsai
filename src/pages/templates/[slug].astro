@@ -71,7 +71,6 @@ const outcomes = [
   </section>
 
   <section class="tp-sheet tp-width tp-outcomes" aria-labelledby="outcomes-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>What you end up with</span></header>
     <h2 id="outcomes-title">When you're done, you'll have</h2>
     <ol class="tp-outcome-list">
       {outcomes.map(outcome => <li><strong>{outcome.title}</strong><span>{outcome.note}</span></li>)}
@@ -79,7 +78,6 @@ const outcomes = [
   </section>
 
   <section id="preview" class="tp-sheet tp-width" aria-labelledby="preview-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>See it</span></header>
     <div class="tp-split-head">
       <h2 id="preview-title">The starter layout</h2>
       <div class="tp-toggle" role="group" aria-label="Preview width">
@@ -94,7 +92,6 @@ const outcomes = [
   </section>
 
   <section id="inside" class="tp-sheet tp-width" aria-labelledby="inside-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>What you get</span></header>
     <h2 id="inside-title">What you get</h2>
     <div class="tp-two">
       <div>
@@ -118,7 +115,6 @@ const outcomes = [
   </section>
 
   <section id="setup" class="tp-sheet tp-width" aria-labelledby="setup-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>How setup works</span></header>
     <h2 id="setup-title">How setup works</h2>
     <p class="tp-intro">You agree the scope with us before you choose a plan.</p>
     <ol class="tp-steps">
@@ -133,7 +129,6 @@ const outcomes = [
   </section>
 
   <section id="checks" class="tp-sheet tp-width" aria-labelledby="checks-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>Before you launch</span></header>
     <h2 id="checks-title">Three things to check before you launch</h2>
     <p class="tp-intro">{market}</p>
     <ul class="tp-checklist">
@@ -148,7 +143,6 @@ const outcomes = [
   </section>
 
   <section id="plans" class="tp-sheet tp-width" aria-labelledby="plans-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>Plans</span></header>
     <div class="tp-split-head">
       <h2 id="plans-title">Plans</h2>
       <a class="tp-link" href="/pricing">Compare all plans</a>
@@ -171,7 +165,6 @@ const outcomes = [
   </section>
 
   <section id="questions" class="tp-sheet tp-width" aria-labelledby="questions-title">
-    <header class="tp-sheet-head"><span>{item.name}</span><span>Questions</span></header>
     <h2 id="questions-title">Questions</h2>
     <div class="tp-faq">
       <details><summary>Is the preview a live app?</summary><p>It shows a starter layout. Live data and integrations depend on the product and your setup.</p></details>
@@ -203,7 +196,7 @@ const outcomes = [
   }));
 </script>
 <style>
-  .tp-width { width: min(1040px, calc(100% - 40px)); margin-inline: auto; font-size: 16px; line-height: 1.6; }
+  .tp-width { width: min(1120px, calc(100% - 40px)); margin-inline: auto; font-size: 16px; line-height: 1.6; }
 
   /* Hero */
   .tp-hero { padding: clamp(28px, 5vw, 64px) 0 clamp(32px, 4vw, 48px); }
@@ -226,8 +219,7 @@ const outcomes = [
   .tp-contents a:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: -2px; }
 
   /* Sheets */
-  .tp-sheet { margin-top: 20px; padding: clamp(24px, 4vw, 48px); background: #fff; border: 1px solid var(--rs-border); border-radius: calc(var(--rs-radius) + 4px); scroll-margin-top: 96px; }
-  .tp-sheet-head { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 clamp(22px, 3vw, 32px); padding-bottom: 12px; border-bottom: 1px solid var(--rs-border); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--rs-faint); }
+  .tp-sheet { margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--rs-border-strong); scroll-margin-top: 32px; }
   .tp-sheet h2 { font-size: clamp(26px, 2.8vw, 36px) !important; margin: 0 0 10px; text-wrap: balance; }
   .tp-sheet h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
   .tp-intro { max-width: 62ch; margin: 0 0 28px; color: var(--rs-muted); }
@@ -238,8 +230,7 @@ const outcomes = [
   .tp-link:hover { color: var(--rs-ink); }
 
   /* Outcomes */
-  .tp-outcomes { background: var(--rs-sand); border-color: var(--rs-sand-line); }
-  .tp-outcomes .tp-sheet-head { border-color: var(--rs-sand-line); color: #6b5d45; }
+  .tp-outcomes { margin-top: clamp(40px, 5vw, 56px); padding: clamp(24px, 4vw, 48px); background: var(--rs-sand); border: 1px solid var(--rs-sand-line); border-radius: calc(var(--rs-radius) + 4px); }
   .tp-outcome-list { list-style: none; counter-reset: out; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); margin: 22px 0 0; padding: 0; }
   .tp-outcome-list li { counter-increment: out; display: grid; grid-template-columns: 32px 1fr; gap: 2px 10px; padding: 18px 0; border-top: 1px solid var(--rs-sand-line); }
   .tp-outcome-list li::before { content: counter(out); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--rs-button); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -268,13 +259,12 @@ const outcomes = [
   .tp-two > div > :last-child { margin-bottom: 0; }
 
   /* Steps */
-  .tp-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; }
-  .tp-steps li { counter-increment: step; position: relative; display: grid; align-content: start; gap: 4px; padding: 20px; border: 1px solid var(--rs-border); border-radius: var(--rs-radius); background: var(--rs-paper); }
-  .tp-steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--rs-accent-ink); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-  .tp-steps li:not(:last-child)::after { content: ''; position: absolute; top: 50%; right: -9px; width: 6px; height: 6px; border-top: 1.5px solid var(--rs-faint); border-right: 1.5px solid var(--rs-faint); transform: translateY(-50%) rotate(45deg); }
+  .tp-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin: 0; padding: 0; }
+  .tp-steps li { counter-increment: step; position: relative; display: grid; align-content: start; gap: 4px; padding-top: 16px; border-top: 2px solid var(--rs-ink); }
+  .tp-steps li::before { content: counter(step); font-size: 32px; font-weight: 300; line-height: 1; letter-spacing: -.04em; color: var(--rs-accent); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
   .tp-steps strong { font-weight: 600; }
   .tp-steps span { color: var(--rs-muted); font-size: 15px; }
-  .tp-callout { margin-top: 20px; padding: 18px 20px; border: 1px solid #cfdcf6; border-radius: var(--rs-radius); background: var(--rs-accent-soft); }
+  .tp-callout { margin-top: 32px; padding: 18px 20px; border: 1px solid #cfdcf6; border-radius: var(--rs-radius); background: var(--rs-accent-soft); }
   .tp-callout strong { color: var(--rs-accent-ink); font-weight: 600; }
   .tp-callout p { margin: 4px 0 0; color: #3d4763; max-width: 70ch; }
 
@@ -295,7 +285,8 @@ const outcomes = [
   /* Plans */
   .tp-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .tp-plans article { display: grid; align-content: start; gap: 8px; padding: 24px; border: 1px solid var(--rs-border-strong); border-radius: var(--rs-radius); }
-  .tp-plans article:first-child { background: var(--rs-paper); }
+  .tp-plans article { background: #fff; }
+  .tp-plans article:last-child { background: var(--rs-paper); }
   .tp-plans h3 { margin: 0; font-size: 16px; }
   .tp-price { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .tp-price small { margin-left: 4px; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--rs-muted); }
@@ -333,17 +324,14 @@ const outcomes = [
     .tp-contents a:nth-child(2n) { border-right: 0 !important; }
     .tp-contents a:nth-last-child(-n+2) { border-bottom: 0 !important; }
     .tp-steps { grid-template-columns: 1fr; }
-    .tp-steps li:not(:last-child)::after { top: auto; bottom: -9px; right: 50%; transform: translateX(50%) rotate(135deg); }
     .tp-related ul { grid-template-columns: 1fr; }
     .tp-related li:not(:last-child) a { margin-right: 0; }
   }
   @media (max-width: 640px) {
-    .tp-width { width: calc(100% - 28px); }
     .tp-contents span { display: none; }
     .tp-contents a { padding: 14px 36px 14px 16px; }
     .tp-contents svg { top: 17px; right: 14px; }
     .tp-outcome-list, .tp-two, .tp-plans { grid-template-columns: 1fr; }
-    .tp-sheet-head span:first-child { display: none; }
     .tp-hero-actions .button { flex: 1 1 100%; text-align: center; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {

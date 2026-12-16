@@ -7,16 +7,16 @@ const title = 'Website templates and builder | Rethinksoft';
 const description = 'Choose a starter, customize your website, and download the source.';
 const siteUrl = Astro.site!.origin;
 const plans = [
-  {name:'Studio', price:'$0', note:'free', description:'Build and export your own starter website.', features:['Template marketplace','Live website preview','Brand and section editor','Downloadable HTML'], cta:'OPEN STUDIO', featured:false},
+  {name:'Studio', price:'$0', note:'free', description:'Build and export your own starter website.', features:['Template marketplace','Live website preview','Brand and section editor','Downloadable HTML'], cta:'Open studio', featured:false},
   {
     name: 'Launch', price: '$499', note: 'per year', description: 'Everything you need to launch one software business.',
     features: ['1 software business', 'Custom brand and domain', 'Managed hosting and updates', 'Stripe Connect setup', 'Self-service launch guide'],
-    cta: 'START WITH ONE', featured: false,
+    cta: 'Start with one', featured: false,
   },
   {
     name: 'Portfolio', price: '$999', note: 'per year', description: 'Launch more products with hands-on support.',
     features: ['Up to 3 software businesses', 'Everything in Launch', 'Priority support', 'Guided launch assistance', 'Growth tools included'],
-    cta: 'BUILD YOUR PORTFOLIO', featured: true,
+    cta: 'Build your portfolio', featured: true,
   },
 ];
 const checkout = Astro.url.searchParams.get('checkout');
@@ -38,9 +38,16 @@ const jsonLd = [
     <h2 id="marketing-heading">Marketing</h2>
     <p>Give your business a clear look and introduce it with video.</p>
     <div class="marketing-projects">
-      <a href="https://design.rethinksoft.com/"><small>Design</small><strong>Rethinksoft Design</strong><span>Explore design for your brand and campaigns ↗</span></a>
-      <a href="https://launchvideo.in/"><small>Video</small><strong>LaunchVideo</strong><span>Explore video for your next launch ↗</span></a>
-      <a href="/photo-to-video"><small>Photo to Video</small><strong>Make a memory film</strong><span>Explore video packages ↗</span></a>
+      {[
+        { href: 'https://design.rethinksoft.com/', name: 'Rethinksoft Design', label: 'Design · Branding and campaigns', cover: 'Brand studio', style: 'design' },
+        { href: 'https://launchvideo.in/', name: 'LaunchVideo', label: 'Video · Product launches', cover: 'Launch reel', style: 'launch' },
+        { href: '/photo-to-video', name: 'Make a memory film', label: 'Photo to Video', cover: 'Memory film', style: 'memory' },
+      ].map(project => (
+        <a href={project.href}>
+          <div class:list={['marketing-cover', project.style]} aria-hidden="true"><span>{project.cover}</span></div>
+          <div class="marketing-caption"><div><strong>{project.name}</strong><small>{project.label}</small></div><span aria-hidden="true">↗</span></div>
+        </a>
+      ))}
     </div>
   </section>
   <div class="simple-home">
@@ -49,7 +56,7 @@ const jsonLd = [
         <div class="price-switch"><button data-basis="annual" aria-pressed="true">Annual price</button><button data-basis="monthly" aria-pressed="false">Monthly equivalent</button></div>
       </div>
       {checkout && <p class="pricing-note" role="status">{checkout === 'cancelled' ? 'Checkout cancelled.' : 'Checkout is currently unavailable. Please try again later.'}</p>}
-      <div class="offers">{plans.map(plan=><article><small>{plan.name}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p>{plan.note==='free' ? <a href="/studio">{plan.cta}</a> : <form method="post" action="/api/checkout"><button name="plan" value={plan.name.toLowerCase()}>{plan.cta}</button></form>}<ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
+      <div class="offers">{plans.map(plan=><article class:list={[plan.featured && 'featured']}><small>{plan.name}{plan.featured && <em>Recommended</em>}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p>{plan.note==='free' ? <a href="/studio">{plan.cta}</a> : <form method="post" action="/api/checkout"><button name="plan" value={plan.name.toLowerCase()}>{plan.cta}</button></form>}<ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
       <p class="pricing-note">You keep 100% of your customer revenue.</p>
     </div></section>
 
@@ -72,21 +79,32 @@ const jsonLd = [
   .marketing { background:#fcf9f5; color:#281f19; text-align:center; padding:56px 5%; }
   .marketing h2 { font:400 clamp(32px,4vw,48px)/1.05 Georgia,serif; margin:0; }
   .marketing p { color:#615e58; }
-  .marketing-projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:16px; max-width:900px; margin:28px auto 0; }
-  .marketing-projects :is(a, article) { display:grid; gap:10px; text-align:left; padding:24px; color:inherit; background:#fff; border:1px solid #e8e1d7; border-radius:14px; }
-  .marketing-projects article span { color:#615e58; }
-  .marketing-projects a:hover { border-color:#80aabd; }
-  .marketing-projects strong { font:400 28px Georgia,serif; }
-  .marketing-projects small,.marketing-projects span { color:#265770; }
+  .marketing-projects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; max-width:1140px; margin:28px auto 0; }
+  .marketing-projects a { min-width:0; padding:9px; text-align:left; color:inherit; background:#f3e8cc; border:1px solid #e4d6b6; border-radius:12px; }
+  .marketing-projects a:hover { border-color:#a58b55; }
+  .marketing-projects a:focus-visible { outline:2px solid #265770; outline-offset:3px; }
+  .marketing-cover { aspect-ratio:2.25; display:grid; align-items:end; overflow:hidden; border-radius:7px; background-image:url('/art/gallery.webp'); background-size:200% 300%; }
+  .marketing-cover.design { background-position:0 0; }
+  .marketing-cover.launch { background-position:0 100%; }
+  .marketing-cover.memory { background-position:100% 100%; }
+  .marketing-cover span { padding:10px 14px; color:#fffaf3; background:#281f19eb; font:400 clamp(19px,2.4vw,30px)/1 Georgia,serif; }
+  .marketing-caption { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 5px 4px; }
+  .marketing-caption small { display:block; margin-top:3px; color:#656565; font-size:13px; }
+  @media(max-width:820px) { .marketing-projects { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:540px) { .marketing-projects { grid-template-columns:1fr; } }
   .offers{max-width:1070px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .offers article{border-radius:14px;border:1px solid #e8e1d7;background:white;padding:26px;color:#30251d}
-  .offers article:nth-child(2){border-top:7px solid #b7e9ee;padding-top:20px}
+  .offers article.featured{border:2px solid #3659ab;padding:25px;box-shadow:0 18px 40px #3659ab1f}
+  .offers small{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+  .offers small em{font-style:normal;font-size:12px;font-weight:500;color:#3659ab;background:#eef2fb;border-radius:99px;padding:4px 10px}
   .offers h3{font:400 clamp(27px,3vw,40px) Georgia,serif;margin:12px 0 0}
   .offers p{font:15px/1.5 Inter,sans-serif;min-height:3em}.offers .billing{min-height:0;font-size:13px;color:#786b60}
-  .offers a,.offers button{width:100%;border:0;cursor:pointer;display:block;background:#261c14;color:white;text-align:center;padding:12px;border-radius:7px;font-size:13px}
+  .offers a,.offers button{width:100%;border:0;cursor:pointer;display:block;background:#261c14;color:white;text-align:center;min-height:44px;padding:12px;border-radius:7px;font-size:15px;font-weight:500;transition:background .15s}
+  .offers a:hover,.offers button:hover{background:#43352a}
   .offers ul{padding:0;list-style:none}.offers li{border-bottom:1px solid #f1ede6;padding:10px 0;font-size:14px}
   .price-switch{display:inline-flex;padding:4px;margin-top:14px;border-radius:15px;background:#f0ebe4}
-  .price-switch button{border:0;background:transparent;padding:8px 14px;color:inherit;cursor:pointer;border-radius:12px}.price-switch [aria-pressed=true]{background:white}
+  .price-switch button{border:0;background:transparent;min-height:40px;padding:8px 16px;color:inherit;cursor:pointer;border-radius:12px}.price-switch [aria-pressed=true]{background:white}
+  :global(.factory-home .pricing-note){font:400 15px/1.5 Inter,sans-serif;color:#615e58;text-transform:none;letter-spacing:0}
   @media(max-width:740px){.offers{grid-template-columns:1fr}.offers p{min-height:0}}
   .topbar{position:relative;z-index:2;height:0;overflow:visible;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:0 4%;color:#281f19}
   .topbar>a,.topbar nav{margin-top:18px}.topbar a{color:inherit}

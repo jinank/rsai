@@ -79,7 +79,7 @@
 .inner-theme > main .cap-section-head p { margin: 0; max-width: 42ch; }
 
 /* Templates: miniature page previews. */
-.cap-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.cap-templates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
 .cap-templates a, .inner-theme > main .cap-templates a { display: grid; gap: 6px; color: var(--cap-ink); }
 .cap-templates a > strong { margin-top: 8px; font: 600 16px Inter, sans-serif; }
 .cap-templates a > span:last-child { color: var(--cap-muted); font-size: 14px; }
@@ -157,7 +157,7 @@
 .cap-pricing {
   display: grid; justify-items: center; text-align: center;
   padding: clamp(64px, 9vw, 112px) 20px; scroll-margin-top: 72px;
-  background: linear-gradient(transparent, #f6f1ea);
+  background: linear-gradient(transparent, #f6f1ea 55%, transparent);
 }
 .cap-pricing h2 { margin: 0; font: 400 clamp(34px, 4.4vw, 56px)/1.05 Inter, system-ui, sans-serif !important; letter-spacing: -.035em; color: var(--cap-ink); text-wrap: balance; }
 .cap-billing { display: inline-flex; gap: 2px; margin-top: 24px; padding: 4px; border-radius: 12px; background: #fff; border: 1px solid var(--cap-line); }
@@ -184,11 +184,12 @@
 .cap-price [data-unit] { align-self: flex-end; margin: 0 0 6px 6px; color: var(--cap-muted); font-size: 15px; }
 .cap-plan form { margin: 0; }
 .inner-theme > main .cap-plan .cap-buy { width: 100%; min-height: 50px; font-size: 16px; }
-.cap-perks { list-style: none; margin: 22px 0 0; padding: 6px 14px; border-radius: 14px; background: linear-gradient(120deg, #f4fafc, #fbf8ef); border: 1px solid #edf1f0; }
-.cap-perks li { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: var(--cap-ink); font-size: 15px; }
-.cap-perks svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: #fff; border: 1px solid var(--cap-line); color: var(--cap-accent); }
+.cap-perks { list-style: none; margin: 22px 0 0; padding: 0; }
+.cap-perks li { display: flex; align-items: center; gap: 10px; padding: 7px 0; color: var(--cap-ink); font-size: 15px; font-weight: 500; }
+.cap-perks svg { display: none; }
+.cap-perks li::before { content: ''; flex: none; width: 14px; height: 8px; margin: -3px 0 0; border-left: 1.8px solid var(--cap-ink); border-bottom: 1.8px solid var(--cap-ink); transform: rotate(-45deg) scale(.8); }
 .cap-checks { list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--cap-line); display: grid; gap: 10px; }
-.cap-checks li { display: flex; gap: 10px; color: var(--cap-accent); font-size: 15px; }
+.cap-checks li { display: flex; gap: 10px; color: var(--cap-muted, #5d574f); font-size: 15px; }
 .cap-checks li::before { content: ''; flex: none; width: 14px; height: 8px; margin-top: 5px; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg) scale(.8); }
 .inner-theme > main .cap-pricing-note, .cap-pricing-note { margin: 28px 0 0; color: var(--cap-muted); font-size: 15px; }
 @media (max-width: 900px) { .cap-plans { grid-template-columns: minmax(0, 520px); justify-content: center; } }

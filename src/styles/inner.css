@@ -101,11 +101,12 @@ body.inner-theme { caret-color: var(--rs-accent); accent-color: var(--rs-button)
 
 /* ---------- Breadcrumbs ---------- */
 .rs-crumbs { display: block; padding: 18px 0 0; font: 400 13px/1.4 Inter, sans-serif; color: var(--rs-faint); }
-.rs-crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 auto; padding: 0; list-style: none; width: min(1120px, calc(100% - 40px)); }
+.rs-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 auto; padding: 0; list-style: none; width: min(1120px, calc(100% - 40px)); }
 .rs-crumbs li + li::before { content: '/'; margin-right: 6px; color: #9aa6b8; }
-.rs-crumbs a { color: var(--rs-muted); text-underline-offset: 3px; }
+.rs-crumbs a { display: inline-block; padding-block: 4px; color: var(--rs-muted); text-underline-offset: 3px; }
 .rs-crumbs a:hover { color: var(--rs-ink); text-decoration: underline; }
-.rs-crumbs [aria-current] { color: var(--rs-ink); }
+.rs-crumbs li { display: inline-flex; align-items: center; }
+.rs-crumbs [aria-current] { display: inline-block; padding-block: 4px; color: var(--rs-ink); }
 
 /* ---------- Typography: Inter, light and tight, like the homepage ---------- */
 .inner-theme > main *:not(code, pre, kbd, samp) { font-family: Inter, system-ui, sans-serif !important; }
@@ -123,6 +124,8 @@ body.inner-theme { caret-color: var(--rs-accent); accent-color: var(--rs-button)
   max-width: 16ch;
 }
 .inner-theme > main h2 { font-size: clamp(28px, 3.2vw, 42px); }
+.inner-theme > main :is(h3, h4) { text-wrap: balance; }
+.inner-theme > main p { text-wrap: pretty; }
 .inner-theme > main h3 { font-weight: 600; letter-spacing: -.02em; color: var(--rs-ink); text-transform: none; }
 .inner-theme > main :is(h1, h2) em { font-style: normal; color: var(--rs-accent); background: none; -webkit-text-fill-color: currentColor; }
 .inner-theme > main :is(h1, h2) strong { font-weight: inherit; color: var(--rs-accent); }
@@ -239,8 +242,7 @@ body.inner-theme { caret-color: var(--rs-accent); accent-color: var(--rs-button)
 
 /* ---------- Footer: cream to match the homepage ---------- */
 body.inner-theme .brand-footer { background: transparent; }
-.inner-theme .brand-footer-panel { border-color: var(--rs-border); background: radial-gradient(ellipse at 50% 115%, #dce6ff, transparent 59%), #fff; }
-.inner-theme .footer-home-link { display: none !important; }
+.inner-theme .brand-footer-panel { border-color: var(--rs-border); }
 
 /* ---------- Shared page head helpers ---------- */
 .inner-theme > main .rs-page-head { text-align: left; min-height: 0; }

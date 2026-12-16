@@ -48,8 +48,8 @@ const shortTitles: Record<string, string> = {
         {opportunities.map((item, index) => (
           <a class="catalog-card" href={`/templates/${item.slug}`} data-opportunity-item data-available={item.status === 'live' ? 'yes' : 'no'} data-search={`${item.name} ${item.category} ${item.audience} ${item.summary}`.toLowerCase()} data-category={item.category.toLowerCase()}>
             <div class:list={['catalog-preview', `preview-${palette[index % palette.length]}`]}>
-              <div class="preview-window"><div class="preview-bar"><i></i><i></i><i></i><span>{item.displayName || shortTitles[item.slug]}</span></div><div class="preview-body"><aside><b>{item.name.slice(0, 1)}</b><i></i><i></i><i></i></aside><main><div class="preview-title"><i></i><i></i></div><div class="preview-metrics"><span></span><span></span><span></span></div><div class="preview-chart"><i></i><i></i><i></i><i></i><i></i></div></main></div></div>
-              <div class="catalog-tags"><span>{item.category}</span><span>Managed software</span></div>
+              <div class="preview-window" aria-hidden="true"><div class="preview-bar"><i></i><i></i><i></i><span>{item.displayName || shortTitles[item.slug]}</span></div><div class="preview-body"><aside><b>{item.name.slice(0, 1)}</b><i></i><i></i><i></i></aside><main><div class="preview-title"><i></i><i></i></div><div class="preview-metrics"><span></span><span></span><span></span></div><div class="preview-chart"><i></i><i></i><i></i><i></i><i></i></div></main></div></div>
+              <div class="catalog-tags"><span>{item.category}</span></div>
               <b class:list={['app-status', item.status === 'live' && 'live']}>{item.status === 'live' ? 'Live' : 'Coming soon'}</b>
             </div>
             <div class="catalog-card-copy"><h3>{item.displayName || shortTitles[item.slug] || item.name}</h3><p>{item.summary}</p><div><span>{item.audience}</span><strong>View details <i>→</i></strong></div></div>
@@ -90,6 +90,13 @@ const shortTitles: Record<string, string> = {
   :global(.inner-theme) .catalog-card-copy strong { font-size:14px !important; font-weight:500; letter-spacing:0 !important; text-transform:none !important; color:var(--rs-ink); }
   :global(.inner-theme) .catalog-card-copy strong i { color:var(--rs-accent); font-style:normal; }
   :global(.inner-theme) .catalog-tags span, :global(.inner-theme) .app-status { font-size:12px !important; letter-spacing:0 !important; text-transform:none !important; }
+  :global(.inner-theme) .catalog-preview { padding-top:52px; }
+  :global(.inner-theme) .catalog-tags, :global(.inner-theme) .app-status { z-index:2; }
+  :global(.inner-theme) .catalog-tags span { white-space:nowrap; }
+  :global(.inner-theme) .catalog-card-copy > div { gap:16px; }
+  :global(.inner-theme) .catalog-card-copy strong { white-space:nowrap; }
+  :global(.inner-theme) .catalog-card-copy > div > span { flex:1 1 auto; }
+  :global(.inner-theme) .catalog-sidebar button span { color:#5c564e; font-size:13px; }
   :global(.inner-theme) .catalog-final { padding:clamp(56px,8vw,96px) 0; }
   :global(.inner-theme) .catalog-final .container { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px; }
   :global(.inner-theme) .catalog-final h2 { margin:0; font-size:clamp(30px,3.6vw,46px); }
