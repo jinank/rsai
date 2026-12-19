@@ -35,9 +35,10 @@ interface Props {
 const { title, description, image = '/og/home.png', jsonLd, pageClass, noindex = false, crumbs } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const navLinks = [
-  { label: 'Build', href: '/#build', match: ['/create', '/websites', '/slides', '/chat', '/videos', '/canvas', '/agent-skills', '/plugins', '/carousel', '/app-builder', '/templates', '/studio'] },
-  { label: 'Grow', href: '/#grow', match: ['/opportunities', '/directory', '/start', '/resources', '/tools', '/deals', '/company-directory', '/open-source', '/news', '/jobs', '/showcase', '/sell', '/partner', '/sprint-setup'] },
-  { label: 'Marketing', href: '/#marketing', match: ['/photo-to-video'] },
+  { label: 'Build', href: '/#build', match: ['/create', '/websites', '/slides', '/chat', '/videos', '/canvas', '/agent-skills', '/plugins', '/carousel', '/app-builder', '/studio'] },
+  { label: 'Operate', href: '/#operate', match: [] },
+  { label: 'Grow', href: '/#grow', match: ['/directory', '/start', '/resources', '/tools', '/deals', '/company-directory', '/open-source', '/news', '/jobs', '/partner', '/sprint-setup', '/photo-to-video'] },
+  { label: 'Foundry', href: '/#foundry', match: ['/templates', '/opportunities', '/showcase', '/sell'] },
   { label: 'Pricing', href: '/#pricing', match: ['/pricing'] },
 ];
 const isCurrent = (link: { href: string; match: string[] }) => link.match.some(prefix => path === prefix || path.startsWith(prefix + '/')) || (crumbs?.[0]?.href === link.href && link.match.length > 0);
@@ -111,13 +112,13 @@ const imageUrl = new URL(image, Astro.site);
       <div class="brand-footer-panel">
         <a class="footer-wordmark" href="/" aria-label="Rethinksoft home"><span>Rethink</span><span>soft</span></a>
         <nav aria-label="Footer navigation">
-          <a href="/#journey">How it works</a>
+          <a href="/#how-it-works">How it works</a>
           <a href="/#pricing">Pricing</a>
           <a href="/opportunities">Browse apps</a>
           <a href="/studio">Open studio</a>
           <a href="/resources">Resources</a>
           <a href="/faq">FAQ</a>
-          <a href="/#marketing">Marketing</a>
+          <a href="/#marketing">Design and video</a>
         </nav>
         <p>© 2026 Rethinksoft</p>
       </div>

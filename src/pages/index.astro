@@ -2,9 +2,29 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Marketplace from '../components/Marketplace.astro';
 import HomeJourney from '../components/HomeJourney.astro';
-import StoryStudio from '../components/StoryStudio.astro';
-const title = 'Website templates and builder | Rethinksoft';
-const description = 'Choose a starter, customize your website, and download the source.';
+const title = 'Rethinksoft AI | Everyone can be an entrepreneur';
+const description = 'Build, operate and grow a business with an autonomous AI workforce. No code, no team and no big budget required.';
+const pillars = [
+  { id: 'build', name: 'Rethinksoft Build', title: 'Turn an idea into a working business.', text: 'Software, websites, databases, payments, hosting and custom domains, set up from a description.', chips: ['Software', 'Websites', 'Databases', 'Payments', 'Hosting', 'Custom domains'], cta: 'Open the studio', href: '/studio' },
+  { id: 'operate', name: 'Rethinksoft Operate', status: 'Early access', title: 'Hand everyday operations to AI.', text: 'Connect the apps you already use and delegate the inbox, scheduling and follow-ups. You approve what matters.', chips: ['Gmail', 'Slack', 'Outlook', 'Calendar', 'GitHub'], cta: 'Request early access', href: '/start?brief=' + encodeURIComponent('I want AI to operate my business apps') },
+  { id: 'grow', name: 'Rethinksoft Grow', title: 'Find customers while you sleep.', text: 'Marketing, search, social, ads, lead generation and outreach that keep running after launch day.', chips: ['Marketing', 'SEO', 'GEO', 'Social media', 'Ads', 'Lead generation', 'Outreach'], cta: 'Open a growth workspace', href: '/templates/sales-crm' },
+  { id: 'foundry', name: 'Rethinksoft Foundry', title: 'Own a ready-to-launch software business.', text: 'White-label software businesses you can customize, put your name on and operate as your own.', chips: ['White-label', 'Customizable', 'Yours to own'], cta: 'Browse businesses', href: '#templates' },
+];
+const steps = [
+  ['Validate', 'Check demand before you build anything.'],
+  ['Build', 'Launch only what customers will pay for.'],
+  ['Acquire', 'Bring in customers after launch, every day.'],
+  ['Improve', 'Tune pricing, costs and retention every week.'],
+];
+const criteria = ['Low acquisition cost', 'Easy to advertise', 'Recurring revenue', 'Strong retention', 'Low support load', 'Funding potential', 'Growing market'];
+const cases = [
+  ['ImpromptuSpeech', 'Influencer marketing'],
+  ['AutoReels', 'Meta ads, Google ads and SEO'],
+  ['CareerHound', 'Influencer discovery and outreach'],
+  ['CricReels', 'Customer acquisition in India'],
+  ['OrionEdits', 'Advertising and SEO'],
+  ['Google Maps Lead Finder', 'B2B customer acquisition'],
+];
 const siteUrl = Astro.site!.origin;
 const plans = [
   {name:'Studio', price:'$0', note:'free', description:'Build and export your own starter website.', features:['Template marketplace','Live website preview','Brand and section editor','Downloadable HTML'], cta:'Open studio', featured:false},
@@ -28,14 +48,39 @@ const jsonLd = [
 <BaseLayout {title} {description} image="/og/home.png" {jsonLd} pageClass="home-page foundry-home entrepreneurship-home factory-home">
   <header slot="header" class="topbar">
     <a class="wordmark" href="/">Rethinksoft</a>
-    <nav aria-label="Homepage navigation"><a href="#build">Build</a><a href="#grow">Grow</a><a href="#marketing">Marketing</a><a href="#pricing">Pricing</a></nav>
-    <a class="start-link" href="/studio">Get started</a>
+    <nav aria-label="Homepage navigation"><a href="#build">Build</a><a href="#operate">Operate</a><a href="#grow">Grow</a><a href="#foundry">Foundry</a><a href="#pricing">Pricing</a></nav>
+    <a class="start-link" href="#create">Start a business</a>
   </header>
   <HomeJourney />
+  <section class="pillars" aria-labelledby="pillars-heading">
+    <h2 id="pillars-heading">One AI workforce for your whole business</h2>
+    <p class="lede">Build it, run it and grow it from one place.</p>
+    <div class="pillar-grid">{pillars.map(p => <article id={p.id}>
+      <small>{p.name}{p.status && <em>{p.status}</em>}</small>
+      <h3>{p.title}</h3>
+      <p>{p.text}</p>
+      <ul>{p.chips.map(c => <li>{c}</li>)}</ul>
+      <a href={p.href}>{p.cta} →</a>
+    </article>)}</div>
+  </section>
+  <section class="profit" id="how-it-works" aria-labelledby="profit-heading">
+    <h2 id="profit-heading">Launching is easy.<br/>Earning is the hard part.</h2>
+    <p class="lede">Building software is becoming a commodity. Rethinksoft focuses on what comes after: demand, customers and profit.</p>
+    <ol class="steps">{steps.map(([name, text], i) => <li><span>{i + 1}</span><strong>{name}</strong><p>{text}</p></li>)}</ol>
+    <div class="score">
+      <h3>Every idea is scored before you start</h3>
+      <ul>{criteria.map(c => <li>{c}</li>)}</ul>
+      <a href="/opportunities">Explore scored business ideas →</a>
+    </div>
+  </section>
   <Marketplace />
-  <StoryStudio />
+  <section class="proof" aria-labelledby="proof-heading">
+    <h2 id="proof-heading">Proven on our own businesses first</h2>
+    <p class="lede">Rethinksoft runs our own products. Every automation that works becomes a feature you can use.</p>
+    <div class="case-grid">{cases.map(([name, job]) => <article><strong>{name}</strong><span>{job}</span></article>)}</div>
+  </section>
   <section id="marketing" class="marketing" aria-labelledby="marketing-heading">
-    <h2 id="marketing-heading">Marketing</h2>
+    <h2 id="marketing-heading">Design and video</h2>
     <p>Give your business a clear look and introduce it with video.</p>
     <div class="marketing-projects">
       {[
@@ -52,15 +97,20 @@ const jsonLd = [
   </section>
   <div class="simple-home">
     <section class="pricing-section section" id="pricing"><div class="container reveal">
-      <div class="pricing-heading"><h2>Find your plan</h2><p>Start in the free studio or choose managed hosting.</p>
+      <div class="pricing-heading"><h2>Find your plan</h2><p>Start free in the studio, or launch a business with managed hosting.</p>
         <div class="price-switch"><button data-basis="annual" aria-pressed="true">Annual price</button><button data-basis="monthly" aria-pressed="false">Monthly equivalent</button></div>
       </div>
       {checkout && <p class="pricing-note" role="status">{checkout === 'cancelled' ? 'Checkout cancelled.' : 'Checkout is currently unavailable. Please try again later.'}</p>}
       <div class="offers">{plans.map(plan=><article class:list={[plan.featured && 'featured']}><small>{plan.name}{plan.featured && <em>Recommended</em>}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p>{plan.note==='free' ? <a href="/studio">{plan.cta}</a> : <form method="post" action="/api/checkout"><button name="plan" value={plan.name.toLowerCase()}>{plan.cta}</button></form>}<ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
       <p class="pricing-note">You keep 100% of your customer revenue.</p>
     </div></section>
-
   </div>
+  <section class="mission" aria-labelledby="mission-heading">
+    <h2 id="mission-heading">Built for people with ideas, not teams</h2>
+    <p>For people with a day job and a side ambition. For people with an idea but no engineers. For people who can invest a little money, but not another eight hours a day.</p>
+    <blockquote>We believe everyone deserves the opportunity to become an entrepreneur. Rethinksoft gives you the technology, workforce and infrastructure to build and grow a business, whatever your technical skills, available time or team size.</blockquote>
+    <a href="#create">Start a business</a>
+  </section>
 
 
 
@@ -76,6 +126,39 @@ const jsonLd = [
   });
 </script>
 <style>
+  .lede { color:#615e58; font-size:17px; line-height:1.5; max-width:620px; margin:14px auto 0; }
+  .pillars,.profit,.proof,.mission { background:#fcf9f5; color:#281f19; text-align:center; padding:72px 5%; }
+  .pillars h2,.profit h2,.proof h2,.mission h2 { font:400 clamp(32px,4vw,52px)/1.05 Georgia,serif; letter-spacing:-.045em; margin:0; }
+  .pillar-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:1140px; margin:36px auto 0; text-align:left; }
+  .pillar-grid article { display:flex; flex-direction:column; align-items:start; gap:14px; padding:clamp(22px,3vw,36px); background:#f3e8cf; border:1px solid #e4d6b6; border-radius:14px; scroll-margin-top:24px; }
+  .pillar-grid small { display:flex; align-items:center; gap:8px; font-size:14px; color:#3659ab; font-weight:500; }
+  .pillar-grid small em { font-style:normal; font-size:12px; color:#3659ab; background:#eef2fb; border-radius:99px; padding:3px 9px; }
+  .pillar-grid h3 { font:400 clamp(24px,2.4vw,32px)/1.1 Georgia,serif; letter-spacing:-.03em; margin:0; }
+  .pillar-grid p { margin:0; color:#4f463d; line-height:1.5; }
+  .pillar-grid ul,.score ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:6px; }
+  .pillar-grid li,.score li { background:#fffbf3; border-radius:99px; padding:5px 11px; font-size:13px; }
+  .pillar-grid a { margin-top:auto; padding-top:6px; color:#281f19; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  .profit { background:#fff; }
+  .steps { list-style:none; padding:0; margin:40px auto 0; max-width:1140px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; text-align:left; }
+  .steps li { padding:22px; border:1px solid #e8e1d7; border-radius:14px; display:grid; gap:8px; }
+  .steps span { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#261c16; color:#fff; font-size:14px; }
+  .steps strong { font:400 24px Georgia,serif; }
+  .steps p { margin:0; color:#615e58; line-height:1.45; }
+  .score { max-width:1140px; margin:16px auto 0; padding:24px; background:#f3e8cf; border-radius:14px; display:grid; justify-items:center; gap:14px; }
+  .score h3 { font:400 24px Georgia,serif; margin:0; }
+  .score ul { justify-content:center; }
+  .score a { color:#281f19; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  .case-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:1140px; margin:36px auto 0; text-align:left; }
+  .case-grid article { display:grid; gap:6px; padding:20px; background:#fff; border:1px solid #e8e1d7; border-radius:12px; }
+  .case-grid strong { font:400 22px Georgia,serif; }
+  .case-grid span { color:#615e58; font-size:15px; }
+  .mission { background:#cef0fc; background-image:linear-gradient(120deg,#bce5fa,#daf4ff 50%,#b6e4f9); }
+  .mission p { color:#4f4c47; font-size:17px; line-height:1.55; max-width:680px; margin:16px auto 0; }
+  .mission blockquote { max-width:760px; margin:28px auto; font:400 clamp(20px,2vw,26px)/1.35 Inter,sans-serif; letter-spacing:-.03em; }
+  .mission a { display:inline-block; background:#261c16; color:#fff; border-radius:7px; padding:12px 20px; font-weight:500; min-height:44px; }
+  @media(max-width:900px) { .steps { grid-template-columns:repeat(2,minmax(0,1fr)); } .case-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:640px) { .pillar-grid,.steps,.case-grid { grid-template-columns:1fr; } }
+  @media(max-width:820px) { .topbar nav a { padding:8px 11px; } }
   .marketing { background:#fcf9f5; color:#281f19; text-align:center; padding:56px 5%; }
   .marketing h2 { font:400 clamp(32px,4vw,48px)/1.05 Georgia,serif; margin:0; }
   .marketing p { color:#615e58; }

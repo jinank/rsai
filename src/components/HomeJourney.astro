@@ -1,27 +1,41 @@
 ---
-const modes = [
-  {name:'Build', hint:'Describe the website you want to build…', template:'website-generator', shortcuts:[
-    ['◎','Website','website-generator'], ['◫','Portfolio','custom-portfolio'], ['◇','Business hub','software-factory'],
-    ['▦','Jobs tracker','auto-jobs-tracker'], ['◉','Cricket site','cricket-live'], ['⌖','Local guide','google-maps-ai'],
+// Homepage hero: "Everyone can be an entrepreneur." Four intents share one prompt box.
+type Shortcut = [icon: string, label: string, href: string];
+const modes: { name: string; hint: string; action: string; field: string; hidden?: Record<string, string>; shortcuts: Shortcut[] }[] = [
+  { name: 'Start a business', hint: 'Describe the business you want to build…', action: '/studio', field: 'idea', hidden: { template: 'website-generator' }, shortcuts: [
+    ['◎', 'Website', '/templates/website-generator'], ['◇', 'Software business', '/templates/software-factory'], ['◫', 'Portfolio', '/templates/custom-portfolio'],
   ]},
-  {name:'Grow', hint:'Describe your sales or marketing workspace…', template:'sales-crm', shortcuts:[
-    ['↗','Sales pipeline','sales-crm'], ['✉','Outreach','linkedin-outreach'], ['⌕','SEO helper','website-seo-helper'],
+  { name: 'Grow my business', hint: 'Describe your business and the customers you want to reach…', action: '/studio', field: 'idea', hidden: { template: 'sales-crm' }, shortcuts: [
+    ['↗', 'Sales pipeline', '/templates/sales-crm'], ['✉', 'Outreach', '/templates/linkedin-outreach'], ['⌕', 'SEO helper', '/templates/website-seo-helper'],
+  ]},
+  { name: 'Explore business ideas', hint: 'What do you know, enjoy or want to work on?', action: '/opportunities', field: 'q', shortcuts: [
+    ['◉', 'Browse ideas', '/opportunities'], ['▦', 'Product research', '/directory'], ['⌖', 'Founder deals', '/deals'],
+  ]},
+  { name: 'Connect my existing apps', hint: 'Which apps run your business today, and what should AI take over?', action: '/start', field: 'brief', shortcuts: [
+    ['✉', 'Gmail', '/start?brief=' + encodeURIComponent('Connect Gmail and handle customer email')],
+    ['#', 'Slack', '/start?brief=' + encodeURIComponent('Connect Slack and post a daily business briefing')],
+    ['▦', 'Calendar', '/start?brief=' + encodeURIComponent('Connect Google Calendar and schedule customer calls')],
   ]},
 ];
+const assistants = ['Claude', 'ChatGPT', 'Cursor', 'Replit', 'Lovable'];
 ---
 <section class="sky" id="create">
-  <h1>Pick your favorite software.<br/>Grow your business.</h1>
-  <p>Choose software to launch, or tell us what you need.<br/> Go from product selection to a launch plan.</p>
-  <div class="launch-links"><a href="#templates">Explore products</a><a href="/start">Share your requirements ↗</a></div>
+  <h1>Everyone can be<br/>an entrepreneur.</h1>
+  <p>Your ideas. Your business. Your autonomous AI workforce.</p>
   <div class="desk">
-    <div class="switch" aria-label="Choose a workspace">{modes.map((m,i)=><button data-mode={i} aria-pressed={i===0}>{m.name}</button>)}</div>
+    <div class="switch" role="group" aria-label="What do you want to do?">{modes.map((m,i)=><button type="button" data-mode={i} aria-pressed={i===0}>{m.name}</button>)}</div>
     {modes.map((m,i)=><div data-panel={i} hidden={i!==0}>
-      <form action="/studio"><input type="hidden" name="template" value={m.template}/>
-        <textarea name="idea" required maxlength="500" aria-label={m.hint} placeholder={m.hint}></textarea>
-        <button aria-label={'Open '+m.name+' starter'}>→</button>
+      <form action={m.action}>
+        {Object.entries(m.hidden ?? {}).map(([name, value]) => <input type="hidden" name={name} value={value}/>)}
+        <textarea name={m.field} required maxlength="500" aria-label={m.hint} placeholder={m.hint}></textarea>
+        <button aria-label={m.name}>→</button>
       </form>
-      <div class="shortcuts">{m.shortcuts.map(([icon,label,slug])=><a href={'/templates/'+slug}><span aria-hidden="true">{icon}</span>{label}</a>)}</div>
+      <div class="shortcuts">{m.shortcuts.map(([icon,label,href])=><a href={href}><span aria-hidden="true">{icon}</span>{label}</a>)}</div>
     </div>)}
+  </div>
+  <div class="assistants">
+    <p>Connect your favorite AI assistants</p>
+    <ul>{assistants.map(name => <li><span aria-hidden="true">{name[0]}</span>{name}</li>)}</ul>
   </div>
 </section>
 <script>
@@ -29,44 +43,36 @@ const modes = [
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach(el => el.hidden = el.dataset.panel !== index);
     document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(el => el.setAttribute('aria-pressed',String(el.dataset.mode === index)));
   }
-  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(el => el.onclick = () => selectMode(el.dataset.mode!));
-  function syncHash() {
-    if (location.hash === '#grow' || location.hash === '#build') {
-      selectMode(location.hash === '#grow' ? '1' : '0');
-      document.querySelector('.desk')?.scrollIntoView({block:'center'});
-    }
-  }
-  window.addEventListener('hashchange',syncHash);
-  document.querySelectorAll<HTMLAnchorElement>('a[href="#grow"], a[href="#build"]').forEach(el => el.onclick = () => selectMode(el.hash === '#grow' ? '1' : '0'));
-  syncHash();
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(el => el.onclick = () => {
+    selectMode(el.dataset.mode!);
+    document.querySelector<HTMLTextAreaElement>(`[data-panel="${el.dataset.mode}"] textarea`)?.focus();
+  });
 </script>
 <style>
-  .launch-links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-  .launch-links a { padding:9px 14px; border-radius:8px; background:#fff; color:#281f19; }
-  .launch-links a:first-child { background:#261e19; color:white; }
   section{color:#281f19;text-align:center}
-  h1,h2,h3,p{margin:0}
-  h1,h2{font:400 clamp(34px,4.8vw,68px)/1.02 Georgia,serif;letter-spacing:-.054em}
-  h2{font-size:clamp(31px,3.6vw,48px)}
-  .sky{padding:clamp(108px,12vw,180px) 20px 70px;background-color:#cef0fc;background-image:radial-gradient(ellipse at 48% 36%,#e6f8ff 8%,transparent 60%),radial-gradient(ellipse at 6% 73%,#e1f5ff 9%,transparent 38%),radial-gradient(#ffffff91 1px,transparent 1.3px),linear-gradient(120deg,#bce5fa,#daf4ff 50%,#b6e4f9);background-size:auto,auto,8px 8px,auto}
-  section>p{color:#615e58;font-size:17px;line-height:1.5;margin:16px 0}
-  .desk{max-width:620px;margin:clamp(42px,6vw,84px) auto 0;text-align:left}
+  h1,p{margin:0}
+  h1{font:400 clamp(40px,6vw,84px)/1 Georgia,serif;letter-spacing:-.054em}
+  .sky{padding:clamp(108px,12vw,170px) 20px 64px;background-color:#cef0fc;background-image:radial-gradient(ellipse at 48% 36%,#e6f8ff 8%,transparent 60%),radial-gradient(ellipse at 6% 73%,#e1f5ff 9%,transparent 38%),radial-gradient(#ffffff91 1px,transparent 1.3px),linear-gradient(120deg,#bce5fa,#daf4ff 50%,#b6e4f9);background-size:auto,auto,8px 8px,auto}
+  .sky>p{color:#4f4c47;font-size:clamp(17px,1.6vw,20px);line-height:1.5;margin:20px 0 0}
+  .desk{max-width:780px;margin:clamp(36px,5vw,64px) auto 0;text-align:left}
   button,a,textarea{font:inherit}
   button{cursor:pointer;color:inherit}
-  .switch{display:inline-flex;background:#e7f6fb;border-radius:12px 12px 0 0;overflow:hidden}
-  .switch button,.story-switch button{background:transparent;border:0;padding:12px 22px}
-  button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #453e3515}
-  form{background:#f9fdffed;padding:15px;border-radius:0 13px 13px;box-shadow:0 2px 5px #404b5514;text-align:right}
-  textarea{background:transparent;display:block;width:100%;min-height:68px;resize:vertical;color:#25211d;border:0}
-  form button{background:#261c16;border:0;color:white;border-radius:50%;width:44px;height:44px}
-  .shortcuts,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .shortcuts{margin-top:14px}.shortcuts a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;color:inherit;background:#ffffff63;border:1px solid white;border-radius:8px;font-size:15px}
-  .shortcuts a:hover,.story-link:hover{background:white}
-  .stories{padding-top:20px}.story-switch{display:inline-flex;flex-wrap:wrap;justify-content:center;background:#f0ebe4;border-radius:22px;padding:4px;margin:24px 0}.story-switch button{border-radius:20px;font-size:14px}
-  h3{font:400 23px Georgia,serif}.steps{max-width:1100px;margin:24px auto;gap:16px;text-align:left}
-  article{display:flex;flex-direction:column;align-items:start;background:#f2e6cb;border:1px solid #e8d9ba;border-radius:10px;padding:24px}
-  article small{background:#fff9ed;padding:5px 10px;border-radius:5px}article p{font:25px/1.14 Georgia,serif;margin:22px 0 30px}
-  article strong{margin-top:auto;padding:20px;width:100%;background:#fffdf9;border-radius:6px;font-size:15px}
-  .story-link{display:inline-block;border:1px solid #d8cec1;color:inherit;padding:10px 18px;border-radius:8px}
-  @media(max-width:650px){.shortcuts{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.story-switch button{padding:8px 10px}article{padding:18px}article p{margin:14px 0}}
+  .switch{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
+  .switch button{background:#ffffff80;border:1px solid #fff;border-radius:99px;padding:9px 16px;font-size:15px;min-height:44px}
+  .switch button[aria-pressed=true]{background:#261c16;border-color:#261c16;color:#fff}
+  form{display:flex;align-items:end;gap:10px;background:#f9fdffed;padding:15px;border-radius:14px;box-shadow:0 2px 5px #404b5514}
+  textarea{flex:1;background:transparent;display:block;min-height:76px;resize:vertical;color:#25211d;border:0;font-size:16px}
+  textarea:focus{outline:none}
+  form:focus-within{box-shadow:0 0 0 2px #3659ab}
+  form button{flex:none;background:#261c16;border:0;color:white;border-radius:50%;width:44px;height:44px}
+  .shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .shortcuts a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 4px;color:inherit;background:#ffffff63;border:1px solid white;border-radius:8px;font-size:15px}
+  .shortcuts a:hover{background:white}
+  .assistants{margin-top:clamp(40px,5vw,60px)}
+  .assistants p{font-size:15px;color:#4f4c47}
+  .assistants ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .assistants li{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;background:#ffffffb3;border-radius:99px;font-size:15px}
+  .assistants li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#261c16;color:#fff;font-size:13px;font-weight:600}
+  [hidden]{display:none!important}
+  @media(max-width:650px){.sky{padding-top:148px}.switch{display:grid;grid-template-columns:1fr 1fr}.switch button{padding:8px 10px;font-size:14px;border-radius:12px}.shortcuts a{font-size:14px}}
 </style>

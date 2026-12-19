@@ -8,7 +8,7 @@ const artIndex = (slug: string, index: number) => index < 6 ? index :
 ---
 <section class="market">
   <section class="library" id="templates">
-    <header><h2>Explore the starter gallery</h2><p>Pick a concept to customize in your studio.</p><nav aria-label="Template categories">{groups.map((g,i)=><button data-group={g} aria-pressed={i===0}>{g}</button>)}</nav></header>
+    <header><h2>Rethinksoft Foundry</h2><p>Ready-to-launch software businesses you can customize, own and operate.</p><nav aria-label="Template categories">{groups.map((g,i)=><button data-group={g} aria-pressed={i===0}>{g}</button>)}</nav></header>
     <div class="tiles">{starters.map((s,i)=>{
       const art = artIndex(s.slug, i);
       return <a class="tile" href={'/templates/'+s.slug} data-category={s.category}>
