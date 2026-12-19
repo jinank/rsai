@@ -259,7 +259,7 @@ export const capabilities: Capability[] = [
     faqs: [
       { q: 'Do I need to code?', a: 'No. We manage the technology and you run the business.' },
       { q: 'Can I see which apps are available?', a: 'Yes. Browse apps to see each product and who it is for.' },
-      { q: 'How much does it cost?', a: 'Launch is $499 a year for one software business. Portfolio is $999 a year for up to three.' },
+      { q: 'How much does it cost?', a: 'Launch is $49 a month for one software business. Portfolio is $99 a month for up to three.' },
     ],
     cta: { label: 'Browse apps', href: '/opportunities' },
   },

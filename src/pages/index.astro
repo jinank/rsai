@@ -29,12 +29,12 @@ const siteUrl = Astro.site!.origin;
 const plans = [
   {name:'Studio', price:'$0', note:'free', description:'Build and export your own starter website.', features:['Template marketplace','Live website preview','Brand and section editor','Downloadable HTML'], cta:'Open studio', featured:false},
   {
-    name: 'Launch', price: '$499', note: 'per year', description: 'Everything you need to launch one software business.',
+    name: 'Launch', price: '$49', note: 'per month', description: 'Everything you need to launch one software business.',
     features: ['1 software business', 'Custom brand and domain', 'Managed hosting and updates', 'Stripe Connect setup', 'Self-service launch guide'],
     cta: 'Start with one', featured: false,
   },
   {
-    name: 'Portfolio', price: '$999', note: 'per year', description: 'Launch more products with hands-on support.',
+    name: 'Portfolio', price: '$99', note: 'per month', description: 'Launch more products with hands-on support.',
     features: ['Up to 3 software businesses', 'Everything in Launch', 'Priority support', 'Guided launch assistance', 'Growth tools included'],
     cta: 'Build your portfolio', featured: true,
   },
@@ -98,10 +98,9 @@ const jsonLd = [
   <div class="simple-home">
     <section class="pricing-section section" id="pricing"><div class="container reveal">
       <div class="pricing-heading"><h2>Find your plan</h2><p>Start free in the studio, or launch a business with managed hosting.</p>
-        <div class="price-switch"><button data-basis="annual" aria-pressed="true">Annual price</button><button data-basis="monthly" aria-pressed="false">Monthly equivalent</button></div>
       </div>
       {checkout && <p class="pricing-note" role="status">{checkout === 'cancelled' ? 'Checkout cancelled.' : 'Checkout is currently unavailable. Please try again later.'}</p>}
-      <div class="offers">{plans.map(plan=><article class:list={[plan.featured && 'featured']}><small>{plan.name}{plan.featured && <em>Recommended</em>}</small><h3 data-price={plan.price}>{plan.price}</h3><p class="billing">{plan.note==='free'?'Free studio access':plan.price+' billed annually'}</p><p>{plan.description}</p>{plan.note==='free' ? <a href="/studio">{plan.cta}</a> : <form method="post" action="/api/checkout"><button name="plan" value={plan.name.toLowerCase()}>{plan.cta}</button></form>}<ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
+      <div class="offers">{plans.map(plan=><article class:list={[plan.featured && 'featured']}><small>{plan.name}{plan.featured && <em>Recommended</em>}</small><h3>{plan.price}{plan.note!=='free' && <span class="per">/month</span>}</h3><p class="billing">{plan.note==='free'?'Free studio access':'Billed monthly. Cancel anytime.'}</p><p>{plan.description}</p><a href={plan.note==='free' ? '/studio' : '/start?plan=' + plan.name.toLowerCase()}>{plan.cta}</a><ul>{plan.features.map(feature=><li>{feature}</li>)}</ul></article>)}</div>
       <p class="pricing-note">You keep 100% of your customer revenue.</p>
     </div></section>
   </div>
@@ -115,16 +114,6 @@ const jsonLd = [
 
 
 </BaseLayout>
-<script>
-  document.querySelectorAll<HTMLButtonElement>('[data-basis]').forEach(button=>button.onclick=()=>{
-    const monthly = button.dataset.basis === 'monthly';
-    document.querySelectorAll<HTMLElement>('[data-price]').forEach(el=>{
-      const price = el.dataset.price!;
-      el.textContent = monthly && price !== '$0' ? '$' + (Number(price.slice(1))/12).toFixed(2) + '/mo' : price;
-    });
-    document.querySelectorAll('[data-basis]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  });
-</script>
 <style>
   .lede { color:#615e58; font-size:17px; line-height:1.5; max-width:620px; margin:14px auto 0; }
   .pillars,.profit,.proof,.mission { background:#fcf9f5; color:#281f19; text-align:center; padding:72px 5%; }
@@ -180,7 +169,7 @@ const jsonLd = [
   .offers article.featured{border:2px solid #3659ab;padding:25px;box-shadow:0 18px 40px #3659ab1f}
   .offers small{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
   .offers small em{font-style:normal;font-size:12px;font-weight:500;color:#3659ab;background:#eef2fb;border-radius:99px;padding:4px 10px}
-  .offers h3{font:400 clamp(27px,3vw,40px) Georgia,serif;margin:12px 0 0}
+  .offers h3{font:400 clamp(27px,3vw,40px) Georgia,serif;margin:12px 0 0}.offers h3 .per{font-size:16px;color:#786b60;margin-left:4px}
   .offers p{font:15px/1.5 Inter,sans-serif;min-height:3em}.offers .billing{min-height:0;font-size:13px;color:#786b60}
   .offers a,.offers button{width:100%;border:0;cursor:pointer;display:block;background:#261c14;color:white;text-align:center;min-height:44px;padding:12px;border-radius:7px;font-size:15px;font-weight:500;transition:background .15s}
   .offers a:hover,.offers button:hover{background:#43352a}
