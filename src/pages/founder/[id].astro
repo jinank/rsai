@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getFounderBusiness, getFounderGoals, getLaunchBrief } from '../../lib/db';
+import { getFounderBusiness, getFounderGoals, getFounderPlan, getLaunchBrief } from '../../lib/db';
+import { isPlanKey, planLabel, plans, planPrice, billingUnit, stripeKey, subscriptionStatus } from '../../lib/plans';
 
 export const prerender = false;
 
@@ -12,6 +13,20 @@ const token = separator > 0 ? session.slice(separator + 1) : '';
 const business = sessionId === businessId ? getFounderBusiness(businessId, token) : null;
 const goals = business ? getFounderGoals(business.id) : [];
 const brief = business ? getLaunchBrief(business.id) : undefined;
+const founderPlan = business ? getFounderPlan(business.id) : null;
+const planKey = founderPlan && isPlanKey(founderPlan.plan) ? founderPlan.plan : null;
+const key = stripeKey();
+const status = planKey && key && founderPlan ? await subscriptionStatus(key, founderPlan.stripeSubscription) : null;
+const statusText = !status ? 'Active' : status === 'active' || status === 'trialing' ? 'Active' : status === 'past_due' || status === 'unpaid' ? 'Payment due' : status === 'canceled' ? 'Cancelled' : 'Pending';
+const welcome = Astro.url.searchParams.get('welcome') === '1' && planKey;
+const billingProblem = Astro.url.searchParams.get('billing') === 'unavailable';
+const intentNext: Record<string, [string, string]> = {
+  start: ['/opportunities', 'Check demand for your idea'],
+  grow: ['/websites', 'Plan your next growth channel'],
+  explore: ['/opportunities', 'Browse scored business ideas'],
+  connect: ['/start?brief=' + encodeURIComponent('I want AI to operate my business apps'), 'Request app connections'],
+};
+const next = founderPlan?.intent ? intentNext[founderPlan.intent] : undefined;
 const title = business ? `${business.businessName} Founder OS | Rethinksoft` : 'Private Founder Workspace | Rethinksoft';
 const description = business ? `Private Rethinksoft Founder OS workspace for ${business.businessName}.` : 'This private founder workspace requires access from the browser that created it.';
 
@@ -42,6 +57,23 @@ const recommendation = weakest?.[0] === 'Distribution'
       </section>
 
       <main class="founder-os-shell container">
+        {welcome && planKey && <section class="os-welcome reveal" role="status">
+          <h2>Welcome to Rethinksoft {plans[planKey].name}</h2>
+          <p>Your workspace is ready and your plan is active. Start with the checklist below{next ? <>, or <a href={next[0]}>{next[1].toLowerCase()}</a></> : ''}. Bookmark this page: it opens in this browser.</p>
+        </section>}
+        <section class="os-plan reveal" aria-label="Your plan">
+          {planKey ? <>
+            <div><small>Your plan</small><strong>{planLabel(planKey)}</strong><span class:list={['os-plan-status', statusText !== 'Active' && 'warn']}>{statusText}</span></div>
+            <form method="post" action="/api/billing"><button type="submit">Manage billing</button></form>
+          </> : <>
+            <div><small>Your plan</small><strong>Free workspace</strong><span class="os-plan-status">Upgrade to put your AI workforce to work</span></div>
+            <form method="post" action="/api/checkout" class="os-plan-choices">
+              <button name="plan" value="launch">Launch {planPrice('launch')}/{billingUnit}</button>
+              <button name="plan" value="portfolio">Portfolio {planPrice('portfolio')}/{billingUnit}</button>
+            </form>
+          </>}
+          {billingProblem && <p class="os-plan-note" role="alert">Billing settings aren't available right now. Email hello@rethinksoft.ai and we'll update it for you.</p>}
+        </section>
         <section class="os-metrics reveal">
           <article><small>MONTHLY REVENUE</small><strong>${business.monthlyRevenue.toLocaleString('en-US')}</strong><span>BASELINE MRR</span></article>
           <article><small>PAYING CUSTOMERS</small><strong>{business.customerCount}</strong><span>CURRENT BASELINE</span></article>
@@ -72,11 +104,6 @@ const recommendation = weakest?.[0] === 'Distribution'
               {brief.region && <p><strong>Target region:</strong> {brief.region}</p>}
               {brief.requirements && <p><strong>Website requirements:</strong> {brief.requirements}</p>}
               <p><a href="https://design.rethinksoft.com/">Prepare creatives ↗</a> · <a href="https://launchvideo.in/">Plan a launch video ↗</a></p>
-              <form method="post" action="/api/checkout">
-                <input type="hidden" name="business" value={business.id} />
-                <button name="plan" value="launch">Choose Launch</button>
-                <button name="plan" value="portfolio">Choose Portfolio</button>
-              </form>
             </div>}
             <div class="os-goal-list" data-goal-list data-business-id={business.id}>
               {goals.map((goal, index) => <label class:list={['os-goal', goal.completed && 'complete']}><input type="checkbox" data-goal-id={goal.id} checked={goal.completed} /><i>{goal.completed ? '✓' : String(index + 1).padStart(2, '0')}</i><span><small>{goal.category}</small><strong>{goal.title}</strong></span></label>)}
@@ -101,3 +128,18 @@ const recommendation = weakest?.[0] === 'Distribution'
     </section>
   )}
 </BaseLayout>
+<style>
+  .os-welcome { margin: 0 0 16px; padding: 22px 26px; border-radius: 18px; background: #eef2fb; border: 1px solid #c9d5f0; }
+  .os-welcome h2 { margin: 0 0 6px; font: 500 24px/1.2 Inter, sans-serif; letter-spacing: -.03em; color: #261c16; }
+  .os-welcome p { margin: 0; font-size: 15px; line-height: 1.5; color: #3d362f; }
+  .os-welcome a { color: #3659ab; }
+  .os-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 24px; padding: 18px 22px; border-radius: 16px; background: #f3e8cf; }
+  .os-plan > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .os-plan small { font-size: 14px; color: #5e5446; }
+  .os-plan strong { font: 600 18px/1.2 Inter, sans-serif; color: #261c16; }
+  .os-plan-status { font-size: 14px; color: #2f6b3a; }
+  .os-plan-status.warn { color: #9a4a00; }
+  .os-plan form { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+  .os-plan button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #261c16; color: #fff; font: 500 15px Inter, sans-serif; cursor: pointer; }
+  .os-plan-note { flex-basis: 100%; margin: 0; font-size: 14px; color: #9a4a00; }
+</style>

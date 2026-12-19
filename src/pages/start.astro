@@ -2,6 +2,40 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getOpportunity, opportunities } from '../lib/opportunities';
 import { starters } from '../lib/starters';
+import { attachFounderPlan, findBusinessBySubscription, getFounderBusiness, getFounderPlan } from '../lib/db';
+import { getPaidCheckout, isPlanKey, planLabel, stripeKey, tagSubscription } from '../lib/plans';
+
+export const prerender = false;
+
+// Coming back from Stripe Checkout: confirm the payment with Stripe before showing anything paid.
+const sessionId = Astro.url.searchParams.get('session_id') || '';
+const key = stripeKey();
+const paid = sessionId && key ? await getPaidCheckout(key, sessionId) : null;
+const paymentProblem = Boolean(sessionId) && !paid;
+if (paid && key) {
+  const linked = findBusinessBySubscription(paid.subscription);
+  const cookie = Astro.cookies.get('rethink_founder')?.value || '';
+  const [cookieId, cookieToken] = cookie.split('.');
+  const existing = cookieId && cookieToken ? getFounderBusiness(cookieId, cookieToken) : null;
+  if (linked && existing?.id === linked) return Astro.redirect(`/founder/${linked}?welcome=1`, 303);
+  // Already has a workspace in this browser with no plan yet: put the plan on it and skip the form.
+  if (!linked && existing && !getFounderPlan(existing.id).plan) {
+    attachFounderPlan(existing.id, { plan: paid.plan, stripeCustomer: paid.customer, stripeSubscription: paid.subscription });
+    await tagSubscription(key, paid.subscription, existing.id, existing.businessName);
+    return Astro.redirect(`/founder/${existing.id}?welcome=1`, 303);
+  }
+}
+// Pricing buttons link to /start?plan=launch|portfolio: send them straight to checkout when sales are on.
+const requestedPlan = Astro.url.searchParams.get('plan');
+if (!sessionId && key && isPlanKey(requestedPlan)) return Astro.redirect(`/api/checkout?plan=${requestedPlan}`, 303);
+const intents = [
+  ['start', 'Start a business', 'Turn an idea into a live product.'],
+  ['grow', 'Grow my business', 'Get more customers for what you sell.'],
+  ['explore', 'Explore business ideas', 'Find a market worth building for.'],
+  ['connect', 'Connect my apps', 'Hand everyday operations to AI.'],
+] as const;
+const requestedIntent = Astro.url.searchParams.get('intent');
+const intent = intents.some(([value]) => value === requestedIntent) ? requestedIntent : 'start';
 
 const selected = getOpportunity(Astro.url.searchParams.get('opportunity') || '');
 const title = 'Set Up Your Software Business | Rethinksoft';
@@ -14,8 +48,14 @@ const categories = [...new Set([...opportunities.map(item => item.category), ...
 <BaseLayout {title} {description} pageClass="hub-page pivot-page start-page">
   <section class="pivot-hero compact rs-page-head">
     <div class="container">
-      <h1>Make the software <em>your business</em></h1>
-      <p>Pick a product, tell us about your brand, and we prepare everything you need to launch. No coding needed.</p>
+      {paid ? <>
+        <h1>You're in. Let's set up <em>your business</em></h1>
+        <p>Payment confirmed for {planLabel(paid.plan)}. A receipt is on its way to {paid.email || 'your email'}. Tell us about the business and your AI workforce gets to work.</p>
+      </> : <>
+        <h1>Make the software <em>your business</em></h1>
+        <p>Pick a product, tell us about your brand, and we prepare everything you need to launch. No coding needed.</p>
+      </>}
+      {paymentProblem && <p class="start-alert" role="alert">We couldn't confirm that payment yet. If you were charged, refresh this page in a minute, or email hello@rethinksoft.ai and we'll sort it out.</p>}
     </div>
   </section>
 
@@ -33,11 +73,17 @@ const categories = [...new Set([...opportunities.map(item => item.category), ...
 
     <form class="founder-start-form reveal" data-founder-start-form>
       {template && <input type="hidden" name="template" value={template.slug} />}
+      {paid && <input type="hidden" name="session_id" value={paid.sessionId} />}
+      <div class="form-section-head"><h2>What do you want to do first?</h2></div>
+      <div class="start-intents" role="radiogroup" aria-label="What do you want to do first?">
+        {intents.map(([value, label, hint]) => <label class="start-intent"><input type="radio" name="intent" value={value} checked={intent === value} /><span><strong>{label}</strong><small>{hint}</small></span></label>)}
+      </div>
+
       <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" />
       <div class="form-section-head"><h2>Who is building?</h2></div>
       <div class="form-grid two">
-        <label>Your name<input name="founderName" autocomplete="name" required placeholder="Full name" /></label>
-        <label>Work email<input name="email" type="email" autocomplete="email" required placeholder="founder@company.com" /></label>
+        <label>Your name<input name="founderName" autocomplete="name" required placeholder="Full name" value={paid?.name || ''} /></label>
+        <label>Work email<input name="email" type="email" autocomplete="email" required placeholder="founder@company.com" value={paid?.email || ''} /></label>
       </div>
 
       <div class="form-section-head"><h2>What are you starting?</h2></div>
@@ -59,7 +105,7 @@ const categories = [...new Set([...opportunities.map(item => item.category), ...
       </div>
       <label>One outcome for the next 30 days<input name="primaryGoal" required minlength="10" maxlength="240" value={selected ? 'Interview 10 target customers and convert the first 3 paying customers.' : ''} placeholder="Convert three design partners into paying customers" /></label>
 
-      <div class="start-submit"><button class="foundry-primary" type="submit">Create my launch plan</button><p data-founder-form-note aria-live="polite">No payment required to create your plan.</p></div>
+      <div class="start-submit"><button class="foundry-primary" type="submit">{paid ? 'Set up my workspace' : 'Create my launch plan'}</button><p data-founder-form-note aria-live="polite">{paid ? `Your ${planLabel(paid.plan)} plan is attached to this workspace.` : 'No payment required to create your plan.'}</p></div>
     </form>
   </section>
 </BaseLayout>
@@ -73,6 +119,15 @@ const categories = [...new Set([...opportunities.map(item => item.category), ...
   :global(.inner-theme) .start-aside strong { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
   :global(.inner-theme) .start-aside li p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #5e5446; }
   :global(.inner-theme) .start-privacy { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--rs-sand-line); font-size: 13px !important; line-height: 1.5; color: #6b604f !important; }
+  :global(.inner-theme) .start-alert { max-width: 640px; margin: 20px auto 0; padding: 12px 16px; border-radius: 12px; background: #fff4e5; color: #6b3d00; font-size: 15px; }
+  :global(.inner-theme) .start-intents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+  :global(.inner-theme) .start-intent { position: relative; display: block; cursor: pointer; }
+  :global(.inner-theme) .start-intent input { position: absolute; opacity: 0; inset: 0; }
+  :global(.inner-theme) .start-intent span { display: grid; gap: 4px; min-height: 76px; padding: 16px 18px; border: 1px solid var(--rs-border); border-radius: 14px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  :global(.inner-theme) .start-intent strong { font-size: 16px; font-weight: 600; color: var(--rs-ink); letter-spacing: -.01em; }
+  :global(.inner-theme) .start-intent small { font-size: 14px; line-height: 1.4; color: #5e5446; }
+  :global(.inner-theme) .start-intent input:checked + span { border-color: #3659ab; box-shadow: 0 0 0 1px #3659ab; }
+  :global(.inner-theme) .start-intent input:focus-visible + span { outline: 2px solid #3659ab; outline-offset: 2px; }
   :global(.inner-theme) .founder-start-form { padding: clamp(24px, 4vw, 48px); border-radius: 20px; }
   :global(.inner-theme) .form-section-head { margin: 0 0 22px; }
   :global(.inner-theme) .form-section-head:not(:first-of-type) { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--rs-border); }
@@ -86,5 +141,6 @@ const categories = [...new Set([...opportunities.map(item => item.category), ...
   @media (max-width: 900px) {
     :global(.inner-theme) .start-shell { grid-template-columns: minmax(0, 1fr); }
     :global(.inner-theme) .start-aside { position: static; }
+    :global(.inner-theme) .start-intents { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

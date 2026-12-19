@@ -305,3 +305,38 @@ export function setFounderGoalCompleted(businessId: string, goalId: number, comp
   if (result.changes) db.prepare('UPDATE founder_businesses SET updated_at = unixepoch() WHERE id = ?').run(businessId);
   return result.changes > 0;
 }
+
+// Paid plans (Dec 2026): a workspace can carry the Stripe subscription that pays for it.
+const founderColumns = new Set((db.prepare('PRAGMA table_info(founder_businesses)').all() as { name: string }[]).map((column) => column.name));
+for (const [name, definition] of Object.entries({
+  plan: "TEXT NOT NULL DEFAULT ''",
+  stripe_customer: "TEXT NOT NULL DEFAULT ''",
+  stripe_subscription: "TEXT NOT NULL DEFAULT ''",
+  intent: "TEXT NOT NULL DEFAULT ''",
+})) {
+  if (!founderColumns.has(name)) db.exec(`ALTER TABLE founder_businesses ADD COLUMN ${name} ${definition}`);
+}
+
+export type FounderPlan = { plan: string; stripeCustomer: string; stripeSubscription: string; intent: string };
+
+export function getFounderPlan(businessId: string): FounderPlan {
+  const row = db.prepare('SELECT plan, stripe_customer, stripe_subscription, intent FROM founder_businesses WHERE id = ?').get(businessId) as
+    { plan: string; stripe_customer: string; stripe_subscription: string; intent: string } | undefined;
+  return { plan: row?.plan || '', stripeCustomer: row?.stripe_customer || '', stripeSubscription: row?.stripe_subscription || '', intent: row?.intent || '' };
+}
+
+/** The workspace already linked to a Stripe subscription, if any. */
+export function findBusinessBySubscription(subscription: string): string | undefined {
+  if (!subscription) return undefined;
+  const row = db.prepare('SELECT id FROM founder_businesses WHERE stripe_subscription = ?').get(subscription) as { id: string } | undefined;
+  return row?.id;
+}
+
+export function attachFounderPlan(businessId: string, input: { plan: string; stripeCustomer: string; stripeSubscription: string }) {
+  db.prepare(`UPDATE founder_businesses SET plan = ?, stripe_customer = ?, stripe_subscription = ?, updated_at = unixepoch() WHERE id = ?`)
+    .run(input.plan, input.stripeCustomer, input.stripeSubscription, businessId);
+}
+
+export function setFounderIntent(businessId: string, intent: string) {
+  db.prepare('UPDATE founder_businesses SET intent = ? WHERE id = ?').run(intent, businessId);
+}

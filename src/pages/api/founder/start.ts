@@ -1,8 +1,10 @@
 import type { APIRoute } from 'astro';
-import { createFounderBusiness } from '../../../lib/db';
+import { attachFounderPlan, createFounderBusiness, findBusinessBySubscription, setFounderIntent } from '../../../lib/db';
+import { getPaidCheckout, stripeKey, tagSubscription } from '../../../lib/plans';
 import { starters } from '../../../lib/starters';
 
 const validStages = new Set(['idea', 'validating', 'building', 'launched', 'growing']);
+const validIntents = new Set(['start', 'grow', 'explore', 'connect']);
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   const body = await request.formData();
@@ -36,6 +38,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     catch { return Response.json({ error: 'Use a complete HTTPS website URL or leave it blank.' }, { status: 400 }); }
   }
 
+  // A paid checkout coming back from Stripe: confirm it before creating the workspace.
+  const sessionId = String(body.get('session_id') || '').trim();
+  const key = stripeKey();
+  const paid = sessionId && key ? await getPaidCheckout(key, sessionId) : null;
+  if (sessionId && !paid) return Response.json({ error: 'We could not confirm your payment yet. Refresh the page and try again.' }, { status: 402 });
+  if (paid && findBusinessBySubscription(paid.subscription)) {
+    return Response.json({ error: 'This payment is already linked to a workspace. Open it from the browser you used, or email hello@rethinksoft.ai.' }, { status: 409 });
+  }
+
   const created = createFounderBusiness({
     email, founderName, businessName, idea, targetCustomer, category, stage, websiteUrl,
     launchBrief: { template: template?.slug, region, requirements },
@@ -43,6 +54,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     customerCount: Number.isFinite(customerCount) ? customerCount : 0,
     primaryGoal,
   });
+  const intent = String(body.get('intent') || '');
+  if (validIntents.has(intent)) setFounderIntent(created.id, intent);
+  if (paid && key) {
+    attachFounderPlan(created.id, { plan: paid.plan, stripeCustomer: paid.customer, stripeSubscription: paid.subscription });
+    await tagSubscription(key, paid.subscription, created.id, businessName);
+  }
   cookies.set('rethink_founder', `${created.id}.${created.accessToken}`, {
     httpOnly: true,
     sameSite: 'lax',
@@ -50,5 +67,5 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     path: '/',
     maxAge: 60 * 60 * 24 * 180,
   });
-  return Response.json({ ok: true, redirect: `/founder/${created.id}`, score: created.rethinkScore }, { status: 201 });
+  return Response.json({ ok: true, redirect: `/founder/${created.id}${paid ? '?welcome=1' : ''}`, score: created.rethinkScore }, { status: 201 });
 };
